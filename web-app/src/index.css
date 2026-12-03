@@ -1009,76 +1009,22 @@ body {
 [data-theme="catrina"] .profile-logout { border-color: rgba(139,26,26,0.45); color: #c44a4a; }
 [data-theme="catrina"] .profile-logout:hover { background: rgba(139,26,26,0.15); }
 
-/* ===== TRIVIA: bolita de regalo 3D ===== */
 .trivia-gift {
-  position: fixed;
-  right: 14px;
-  bottom: 92px;
-  z-index: 90;
-  width: 76px;
-  height: 84px;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border: none;
-  background: transparent;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  color: #dec592;
+  font-size: .875rem;
+  font-weight: 600;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  animation: triviaGiftAppear 0.5s ease-out;
 }
-.trivia-gift-ring {
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(204,165,63,0.28) 0%, rgba(204,165,63,0.06) 60%, transparent 75%);
-  box-shadow: 0 0 26px rgba(204,165,63,0.35);
-  animation: triviaGiftPulse 2.2s ease-in-out infinite;
-}
-.trivia-gift-box {
-  position: relative;
-  display: block;
-  font-size: 42px;
-  line-height: 1;
-  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
-  transform-style: preserve-3d;
-  animation: triviaGiftFloat 3s ease-in-out infinite;
-}
-.trivia-gift-label {
-  position: relative;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #f5ecd7;
-  background: rgba(20,18,16,0.85);
-  border: 1px solid rgba(181,138,58,0.45);
-  border-radius: 999px;
-  padding: 2px 7px;
-  white-space: nowrap;
-}
-[data-theme="neon"] .trivia-gift-label {
-  color: #fff;
-  background: rgba(24,24,27,0.88);
-  border-color: rgba(176,38,255,0.5);
-}
-.trivia-gift:active .trivia-gift-box {
-  transform: scale(0.85);
-}
-
-@keyframes triviaGiftAppear {
-  from { opacity: 0; transform: translateY(24px) scale(0.5); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes triviaGiftFloat {
-  0%, 100% { transform: rotateY(-16deg) rotateX(4deg) translateY(0); }
-  50%      { transform: rotateY(16deg) rotateX(-4deg) translateY(-5px); }
-}
-@keyframes triviaGiftPulse {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50%      { transform: scale(1.16); opacity: 1; }
-}
+[data-theme="neon"] .trivia-gift { color: #d6a8ff; }
+.trivia-gift:hover { background: rgb(255 255 255 / .06); }
+.trivia-gift:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* ===== TRIVIA: modal estilo Kahoot ===== */
 .trivia-overlay {
@@ -1263,6 +1209,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .vote-pop, .vote-count-pop { animation: none; }
-  .trivia-gift-ring, .trivia-gift-box, .trivia-gift { animation: none; }
   .trivia-option.correct, .trivia-option.wrong, .trivia-modal, .trivia-overlay { animation: none; }
 }

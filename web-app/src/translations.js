@@ -172,6 +172,7 @@ export const translations = {
 
     // Trivia (juego estilo Kahoot)
     triviaGiftTitle: "Trivia: canción extra",
+    triviaGiftAction: "Jugar por votos extra",
     triviaQuestion: "¿De qué banda o artista es la canción '{song}'?",
     triviaReward: "Acierta y ganas: +1 propuesta de canción y +2 votos extra",
     triviaClose: "Cerrar trivia",
@@ -451,6 +452,7 @@ export const translations = {
 
     // Trivia (Kahoot-style game)
     triviaGiftTitle: "Trivia: extra song",
+    triviaGiftAction: "Play for extra votes",
     triviaQuestion: "Which band or artist is the song '{song}' from?",
     triviaReward: "Answer right and win: +1 song proposal and +2 extra votes",
     triviaClose: "Close trivia",

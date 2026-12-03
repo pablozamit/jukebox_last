@@ -1,6 +1,7 @@
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doc, runTransaction } from 'firebase/firestore';
-import { X } from 'lucide-react';
+import { Gift, X } from 'lucide-react';
 import { db } from './firebase';
 import { useTheme } from './ThemeContext';
 import { useToast } from './Toast';
@@ -14,8 +15,8 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const OPTION_COLORS = ['red', 'blue', 'yellow', 'green'];
 
 /**
- * Trivia estilo Kahoot: cada media hora aparece una bolita de regalo 3D.
- * Al pulsarla se abre una pregunta sobre los grupos de la playlist.
+ * Trivia estilo Kahoot: una ronda disponible cada media hora.
+ * Al abrirla se abre una pregunta sobre los grupos de la playlist.
  * Si aciertas: +1 propuesta de canción y +2 votos extra.
  * Una sola oportunidad por ronda (aunque falles).
  */
@@ -42,7 +43,7 @@ export default function TriviaGift({ userId, t, lastTriviaAt, isRegistered, getS
     userId, isRegistered, showModal, now, answeredAt, lastTriviaAt, windowMs: WINDOW_MS,
   });
 
-  // Reloj interno para saber cuándo aparece/desaparece la bolita
+  // Reloj interno para saber cuándo vuelve a estar disponible la ronda
   useEffect(() => {
     const timer = window.setInterval(() => setNow(getServerTime()), 5000);
     return () => window.clearInterval(timer);
@@ -165,14 +166,12 @@ export default function TriviaGift({ userId, t, lastTriviaAt, isRegistered, getS
         onClick={openTrivia}
         className="trivia-gift"
         title={t.triviaGiftTitle}
-        aria-label={t.triviaGiftTitle}
       >
-        <span className="trivia-gift-ring" />
-        <span className="trivia-gift-box"><span>🎁</span></span>
-        <span className="trivia-gift-label">+1 🎵 · +2 🗳️</span>
+        <Gift size={18} aria-hidden="true" />
+        <span>{t.triviaGiftAction}</span>
       </button>}
 
-      {showDialog && question && (
+      {showDialog && question && createPortal(
         <div className="trivia-overlay" onClick={closeModal}>
           <div
             className={`trivia-modal ${isCatrina ? 'trivia-modal-catrina' : ''}`}
@@ -228,7 +227,8 @@ export default function TriviaGift({ userId, t, lastTriviaAt, isRegistered, getS
 
             <p className="trivia-reward">{t.triviaReward}</p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

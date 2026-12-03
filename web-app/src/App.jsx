@@ -492,6 +492,8 @@ export default function App() {
           t={t}
         />
 
+        <TriviaGift userId={userId} t={t} lastTriviaAt={userData?.lastTriviaAt || null} isRegistered={isRegistered} getServerTime={getServerTime} />
+
         {(isStaffHours ? nightlyTop : lastNightTop) && <NightlyTopBanner nightlyTop={isStaffHours ? nightlyTop : lastNightTop} label={isStaffHours ? t.djOfNight : t.djOfLastNight} isCatrina={isCatrina} mainTextClass={mainTextClass} t={t} />}
         {!isStaffHours && weeklyTop && <NightlyTopBanner nightlyTop={weeklyTop} label={t.weeklyTop} isCatrina={isCatrina} mainTextClass={mainTextClass} t={t} />}
 
@@ -599,9 +601,6 @@ export default function App() {
           t={t}
         />
       </main>
-
-      {/* ===== TRIVIA: regalo 3D cada 30 min — solo usuarios registrados ===== */}
-      <TriviaGift userId={userId} t={t} lastTriviaAt={userData?.lastTriviaAt || null} isRegistered={isRegistered} getServerTime={getServerTime} />
 
       {/* ===== HELP MODAL ===== */}
       {showHelp && (
