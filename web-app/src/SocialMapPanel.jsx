@@ -18,7 +18,8 @@ import { useSocialDialogFocus } from './hooks/useSocialDialogFocus';
 import './SocialMapPanel.css';
 
 export default function SocialMapPanel({ userId, isRegistered, userData, catalog = [], lang = 'es', onRegister = () => {}, getServerTime = Date.now }) {
-  return <SocialPanelErrorBoundary lang={lang}><SocialMapPanelSession key={userId || 'guest'} userId={userId} isRegistered={isRegistered} userData={userData} catalog={catalog} lang={lang} onRegister={onRegister} getServerTime={getServerTime} /></SocialPanelErrorBoundary>;
+  const [expanded, setExpanded] = useState(false);
+  return <SocialPanelErrorBoundary lang={lang}><SocialMapPanelSession expanded={expanded} setExpanded={setExpanded} key={userId || 'guest'} userId={userId} isRegistered={isRegistered} userData={userData} catalog={catalog} lang={lang} onRegister={onRegister} getServerTime={getServerTime} /></SocialPanelErrorBoundary>;
 }
 
 class SocialPanelErrorBoundary extends Component {
@@ -32,10 +33,9 @@ class SocialPanelErrorBoundary extends Component {
   }
 }
 
-function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], lang = 'es', onRegister = () => {}, getServerTime = Date.now }) {
+function SocialMapPanelSession({ expanded, setExpanded, userId, isRegistered, userData, catalog = [], lang = 'es', onRegister = () => {}, getServerTime = Date.now }) {
   const language = lang === 'en' ? 'en' : 'es';
   const t = T[language];
-  const [expanded, setExpanded] = useState(false);
   const [selectedUid, setSelectedUid] = useState(null);
   const [selectedCard, setSelectedCard] = useState(null);
   const [cardLoading, setCardLoading] = useState(false);
@@ -132,7 +132,6 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
 
   const setPresenceZone = zone => withBusy(async () => {
     await show(zone);
-    await refresh();
     setMessage('');
   });
   const chooseMapZone = zone => {
@@ -213,7 +212,7 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
       <div className="social-view-tabs" aria-label={language === 'en' ? 'Social map view' : 'Vista del mapa social'}><button type="button" aria-pressed={peopleTab === 'map'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('map')}>{t.scene}</button><button type="button" aria-pressed={peopleTab === 'people'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('people')}>{language === 'en' ? 'Other DJs' : 'Otros DJs'} <b>{publicPeople.length}</b></button></div>
       {peopleTab === 'map' && <p className="social-map-help">{language === 'en' ? 'Tap an area to appear there. Drag to move the plan; use +, − or centre to navigate.' : 'Toca una zona para aparecer allí. Arrastra para moverte y usa +, − o centrar para navegar.'}</p>}
       <div className="social-map-content" id="social-map-panel-content" role="region" aria-label={peopleTab === 'map' ? t.scene : t.list} tabIndex={peopleTab === 'people' ? 0 : undefined}>
-        {peopleTab === 'map' ? <SocialVenueMap people={mapPeople} onSelect={openCard} onSelectZone={chooseMapZone} lang={language} /> : <SocialPeopleList people={publicPeople} lang={language} onSelect={openCard} emptyText={t.empty} />}
+        {peopleTab === 'map' ? <SocialVenueMap people={mapPeople} onSelect={openCard} onSelectZone={busy ? undefined : chooseMapZone} lang={language} /> : <SocialPeopleList people={publicPeople} lang={language} onSelect={openCard} emptyText={t.empty} />}
       </div>
       <p className="social-presence-help">{t.presenceHelp}</p>
       <SocialInvitationInbox invitations={invitationRows} lang={language} onRespond={inviteAction} onCancel={cancelInvite} onMute={muteInvites} muteInvites={!!profile?.muteInvites} isRegistered={isRegistered} />
