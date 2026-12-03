@@ -23,9 +23,8 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
         const results = await Promise.all(baseDocs.map(id => getDoc(doc(statsRef, id))));
         const newData = { plays: {}, votes: {}, time: {}, playsTotal: {}, votesTotal: {} };
 
-        // Frescura de los contadores 'hoy'/'semana': el bridge los reinicia al abrir
-        // el bar. Si no ha habido actividad en la sesión actual, son de un día
-        // anterior (p. ej. al consultar un lunes estando cerrados).
+        // El contador de hoy se reinicia al iniciar la jornada; los acumulados
+        // semanal y mensual se conservan mientras el local está cerrado.
         let lastActive = 0;
         try {
           const npSnap = await getDoc(doc(db, 'state', 'nowPlaying'));
@@ -34,16 +33,11 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
         const boundary = new Date(getServerTime());
         boundary.setHours(2, 0, 0, 0);
         if (getServerTime() < boundary.getTime()) boundary.setDate(boundary.getDate() - 1);
-        const monday = new Date(getServerTime());
-        monday.setHours(2, 0, 0, 0);
-        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-
         results.forEach((docSnap, index) => {
           if (docSnap.exists()) {
             const id = baseDocs[index];
             const data = docSnap.data();
-            const stale = (range === 'hoy' && lastActive < boundary.getTime())
-                       || (range === 'semana' && lastActive < monday.getTime());
+            const stale = range === 'hoy' && lastActive < boundary.getTime();
             if (stale) return;
             if (id === `plays_${range}`) newData.plays = data;
             else if (id === `votes_${range}`) newData.votes = data;
@@ -63,7 +57,7 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
       setLoading(false);
     };
     fetchStats();
-  }, [range]);
+  }, [range, getServerTime]);
 
   const renderTopList = (statsMap, title) => {
     const sorted = Object.entries(statsMap)

@@ -167,6 +167,8 @@ export const translations = {
     lastCallTitle: "¡Última llamada!",
     lastCallDesc: "Quedan menos de 30 minutos. ¡Vota tu última canción!",
     djOfNight: "DJ de la noche",
+    djOfLastNight: "DJ de la última noche",
+    weeklyTop: "Mejor de la semana",
 
     // Trivia (juego estilo Kahoot)
     triviaGiftTitle: "Trivia: canción extra",
@@ -444,6 +446,8 @@ export const translations = {
     lastCallTitle: "Last call!",
     lastCallDesc: "Less than 30 minutes left. Vote your last song!",
     djOfNight: "DJ of the night",
+    djOfLastNight: "Last night's DJ",
+    weeklyTop: "Top DJ of the week",
 
     // Trivia (Kahoot-style game)
     triviaGiftTitle: "Trivia: extra song",

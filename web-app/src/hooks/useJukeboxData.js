@@ -16,6 +16,8 @@ export function useJukeboxData({ toast, t }) {
   const [activeUsersCount, setActiveUsersCount] = useState(0);
   const [playedHistory, setPlayedHistory] = useState([]);
   const [nightlyTop, setNightlyTop] = useState(null);
+  const [lastNightTop, setLastNightTop] = useState(null);
+  const [weeklyTop, setWeeklyTop] = useState(null);
 
   useEffect(() => {
     const stateRef = doc(db, 'state', 'nowPlaying');
@@ -95,24 +97,25 @@ export function useJukeboxData({ toast, t }) {
     return unsubscribe;
   }, []);
 
-  // DJ de la noche (lo escribe el bridge en leaderboard/noche)
+  // Current night, saved last night, and weekly leaderboards from the bridge.
   useEffect(() => {
-    const unsubscribe = onSnapshot(doc(db, 'leaderboard', 'noche'), (snap) => {
-      if (!snap.exists()) {
-        setNightlyTop(null);
-        return;
-      }
-      const data = snap.data();
-      const points = data.points || {};
-      const names = data.names || {};
-      let best = null;
-      Object.entries(points).forEach(([uid, pts]) => {
-        if (!best || pts > best.points) best = { name: names[uid] || t.anonymous, points: pts };
-      });
-      setNightlyTop(best && best.points > 0 ? best : null);
-    });
-    return unsubscribe;
+    const readTop = (snap, setter) => {
+      if (!snap.exists()) { setter(null); return; }
+      const { points = {}, names = {} } = snap.data();
+      const best = Object.entries(points).reduce((top, [uid, value]) => {
+        const score = Number(value) || 0;
+        return score > (top?.points || 0) ? { name: names[uid] || t.anonymous, points: score } : top;
+      }, null);
+      setter(best?.points > 0 ? best : null);
+    };
+    const refs = [
+      [doc(db, 'leaderboard', 'noche'), setNightlyTop],
+      [doc(db, 'leaderboard', 'ultima_noche'), setLastNightTop],
+      [doc(db, 'leaderboard', 'semana'), setWeeklyTop],
+    ];
+    const unsubscribers = refs.map(([ref, setter]) => onSnapshot(ref, snap => readTop(snap, setter), () => setter(null)));
+    return () => unsubscribers.forEach(unsubscribe => unsubscribe());
   }, [t]);
 
-  return { catalog, loading, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop };
+  return { catalog, loading, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop, lastNightTop, weeklyTop };
 }

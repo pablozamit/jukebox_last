@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, ChevronDown, Compass, MapPin, Shirt, Users, X } from 'lucide-react';
 import { collection, onSnapshot } from 'firebase/firestore';
@@ -13,10 +13,9 @@ import SocialInvitationInbox from './SocialInvitationInbox';
 import DjCard from './DjCard';
 import AvatarWardrobe from './AvatarWardrobe';
 import SocialMapPreview from './SocialMapPreview';
+import SocialVenueMap from './SocialVenueMap';
 import { useSocialDialogFocus } from './hooks/useSocialDialogFocus';
 import './SocialMapPanel.css';
-
-const SocialMapScene = lazy(() => import('./SocialMapScene'));
 
 export default function SocialMapPanel({ userId, isRegistered, userData, catalog = [], lang = 'es', onRegister = () => {}, getServerTime = Date.now }) {
   return <SocialPanelErrorBoundary lang={lang}><SocialMapPanelSession key={userId || 'guest'} userId={userId} isRegistered={isRegistered} userData={userData} catalog={catalog} lang={lang} onRegister={onRegister} getServerTime={getServerTime} /></SocialPanelErrorBoundary>;
@@ -136,6 +135,11 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
     await refresh();
     setMessage('');
   });
+  const chooseMapZone = zone => {
+    if (busy) return;
+    if (!isRegistered) { registerFromPanel(); return; }
+    setPresenceZone(zone);
+  };
   const hidePresence = () => withBusy(async () => { await hide(); closeCard(); setMessage(''); });
   const sendInvite = type => withBusy(async () => {
     if (!isVisible) throw new Error(t.errorNoPresence);
@@ -193,7 +197,7 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
   const panel = <section ref={panelRef} className={`social-panel ${expanded ? 'is-expanded' : 'is-collapsed'}`} aria-label={expanded ? undefined : t.title} aria-labelledby={expanded ? 'social-panel-heading' : undefined} aria-modal={expanded || undefined} role={expanded ? 'dialog' : undefined} tabIndex={expanded ? -1 : undefined} onKeyDown={handlePanelKeyDown}>
     {!expanded ? <div className="social-collapsed-row">
       <button ref={collapsedButtonRef} type="button" className="social-collapsed-main" onClick={() => setExpanded(true)} aria-label={`${t.open}. ${count} ${visiblePeopleLabel}${pendingInvitations ? `. ${pendingInvitations} ${t.invitations}` : ''}`} aria-expanded="false" aria-controls="social-map-panel-content">
-        <span className="social-collapsed-heading"><span className="social-title-copy"><strong>{t.title}</strong><small><span className="social-live-glyph" aria-hidden="true"><span /></span>{count} {visiblePeopleLabel}</small></span><span className="social-preview-cta">{pendingInvitations > 0 && <span className="social-preview-invites"><Bell size={13} aria-hidden="true" />{pendingInvitations}</span>}<span className="social-collapsed-cta"><MapPin size={15} aria-hidden="true" /><span>{language === 'en' ? 'Explore map' : 'Explorar mapa'}</span><ChevronDown size={14} aria-hidden="true" /></span></span></span>
+        <span className="social-collapsed-heading"><span className="social-title-copy"><strong>{t.title}</strong><small><span className="social-live-glyph" aria-hidden="true"><span /></span>{count ? count + ' ' + visiblePeopleLabel : language === 'en' ? 'Choose your spot in the bar' : 'Elige tu sitio en el bar'}</small></span><span className="social-preview-cta">{pendingInvitations > 0 && <span className="social-preview-invites"><Bell size={13} aria-hidden="true" />{pendingInvitations}</span>}<span className="social-collapsed-cta"><MapPin size={15} aria-hidden="true" /><span>{language === 'en' ? 'Explore map' : 'Explorar mapa'}</span><ChevronDown size={14} aria-hidden="true" /></span></span></span>
         <SocialMapPreview lang={language} />
       </button>
     </div> : <>
@@ -203,9 +207,15 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
           <button ref={expandedCloseRef} type="button" className="social-icon-button social-minimize-button" onClick={closeExpanded} aria-label={t.close} title={t.close}><ChevronDown size={19} aria-hidden="true" /><span>{t.close}</span></button>
         </div>
       </header>
-      <p className="social-presence-help">{t.presenceHelp}</p>
       {(message || initError) && <div className="social-status-message" role="status">{message || initError}{initError && !message && <button type="button" className="social-text-button" onClick={refresh}>{t.retry}</button>}</div>}
       {stale && <div className="social-status-message is-warning" role="status">{t.stale}</div>}
+      {peopleTab === 'map' && count === 0 && <div className="social-map-first-use"><strong>{language === 'en' ? 'Be the first to appear' : 'Inaugura el mapa'}</strong><span>{language === 'en' ? 'Tap your spot on the plan.' : 'Toca en el plano el lugar donde estás.'}</span></div>}
+      <div className="social-view-tabs" aria-label={language === 'en' ? 'Social map view' : 'Vista del mapa social'}><button type="button" aria-pressed={peopleTab === 'map'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('map')}>{t.scene}</button><button type="button" aria-pressed={peopleTab === 'people'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('people')}>{language === 'en' ? 'Other DJs' : 'Otros DJs'} <b>{publicPeople.length}</b></button></div>
+      {peopleTab === 'map' && <p className="social-map-help">{language === 'en' ? 'Tap an area to appear there. Drag to move the plan; use +, − or centre to navigate.' : 'Toca una zona para aparecer allí. Arrastra para moverte y usa +, − o centrar para navegar.'}</p>}
+      <div className="social-map-content" id="social-map-panel-content" role="region" aria-label={peopleTab === 'map' ? t.scene : t.list} tabIndex={peopleTab === 'people' ? 0 : undefined}>
+        {peopleTab === 'map' ? <SocialVenueMap people={mapPeople} onSelect={openCard} onSelectZone={chooseMapZone} lang={language} /> : <SocialPeopleList people={publicPeople} lang={language} onSelect={openCard} emptyText={t.empty} />}
+      </div>
+      <p className="social-presence-help">{t.presenceHelp}</p>
       <SocialInvitationInbox invitations={invitationRows} lang={language} onRespond={inviteAction} onCancel={cancelInvite} onMute={muteInvites} muteInvites={!!profile?.muteInvites} isRegistered={isRegistered} />
 
       <div className="social-presence-controls">
@@ -220,11 +230,6 @@ function SocialMapPanelSession({ userId, isRegistered, userData, catalog = [], l
         {isRegistered && blockedIds.size > 0 && <><button type="button" className="social-text-button social-blocked-toggle" aria-expanded={blockedOpen} onClick={() => setBlockedOpen(value => !value)}>{t.blockedPeople} · {blockedIds.size}</button>{blockedOpen && <div className="social-blocked-list">{Array.from(blockedIds).map(uid => <div key={uid}><span>{people.find(person => person.uid === uid)?.name || 'DJ'}</span><button type="button" onClick={() => unblockPerson(uid)} disabled={busy}>{t.unblock}</button></div>)}</div>}</>}
       </div>
 
-      <div className="social-view-tabs" aria-label={language === 'en' ? 'Social map view' : 'Vista del mapa social'}><button type="button" aria-pressed={peopleTab === 'map'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('map')}>{t.scene}</button><button type="button" aria-pressed={peopleTab === 'people'} aria-controls="social-map-panel-content" onClick={() => setPeopleTab('people')}>{t.list} <b>{publicPeople.length}</b></button></div>
-      {peopleTab === 'map' && <p className="social-map-help">{language === 'en' ? 'Touch: drag to rotate; use two fingers to pan and pinch to zoom. Mouse: drag to rotate, scroll to zoom, right-drag to pan.' : 'Táctil: arrastra para girar; usa dos dedos para desplazar y pellizca para acercar o alejar. Ratón: arrastra para girar, usa la rueda para acercar y arrastra con el botón derecho para desplazar.'}</p>}
-      <div className="social-map-content" id="social-map-panel-content" role="region" aria-label={peopleTab === 'map' ? t.scene : t.list} tabIndex={peopleTab === 'people' ? 0 : undefined}>
-        {peopleTab === 'map' ? <Suspense fallback={<div className="social-map-loading" role="status">{t.loading}</div>}><SocialMapScene people={mapPeople} onSelect={openCard} focusZone={null} lang={language} labels={{ scene: t.scene, mapFallback: t.mapFallback, empty: t.empty, terrace: SOCIAL_ZONE_TEXT.terrace[language], bar: SOCIAL_ZONE_TEXT.bar[language], pool: SOCIAL_ZONE_TEXT.pool[language], foosball: SOCIAL_ZONE_TEXT.foosball[language] }} /></Suspense> : <SocialPeopleList people={publicPeople} lang={language} onSelect={openCard} emptyText={t.empty} />}
-      </div>
       {cardLoading && selectedCardIsCurrent && <div className="social-card-loading" role="status">{language === 'en' ? 'Opening DJ card…' : 'Abriendo la ficha…'}</div>}
       {selectedCard && selectedCardIsCurrent && <DjCard card={selectedCard} lang={language} isOwn={selectedUid === userId} onClose={closeCard} onInvite={sendInvite} onBlock={blockPerson} onUnblock={unblockPerson} onWardrobe={() => { closeCard(); setWardrobeOpen(true); }} />}
       {wardrobeOpen && <AvatarWardrobe profile={profile} inventory={inventory} points={points} lang={language} onClose={() => setWardrobeOpen(false)} onEquip={equipItem} onBuy={buyItem} />}

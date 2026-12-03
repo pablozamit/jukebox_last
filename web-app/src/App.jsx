@@ -45,7 +45,7 @@ export default function App() {
 
   const { getServerTime, currentTime } = useServerTime();
 
-  const { catalog, loading, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop } = useJukeboxData({ toast, t });
+  const { catalog, loading, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop, lastNightTop, weeklyTop } = useJukeboxData({ toast, t });
 
   const {
     userId,
@@ -492,9 +492,8 @@ export default function App() {
           t={t}
         />
 
-        {nightlyTop && (
-          <NightlyTopBanner nightlyTop={nightlyTop} isCatrina={isCatrina} mainTextClass={mainTextClass} t={t} />
-        )}
+        {(isStaffHours ? nightlyTop : lastNightTop) && <NightlyTopBanner nightlyTop={isStaffHours ? nightlyTop : lastNightTop} label={isStaffHours ? t.djOfNight : t.djOfLastNight} isCatrina={isCatrina} mainTextClass={mainTextClass} t={t} />}
+        {!isStaffHours && weeklyTop && <NightlyTopBanner nightlyTop={weeklyTop} label={t.weeklyTop} isCatrina={isCatrina} mainTextClass={mainTextClass} t={t} />}
 
         {isCatrina && <OrnamentalDivider />}
 
