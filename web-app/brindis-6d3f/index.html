@@ -24,7 +24,7 @@
     let frame
     function replay(){
       cancelAnimationFrame(frame)
-      const start=performance.now()-Math.max(0,Math.min(8000,Date.now()-at))
+      const start=performance.now()
       function render(){
         const t=(performance.now()-start)/1000
         draw(Math.min(t,duration))
