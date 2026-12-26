@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import slot from '../../shared/birthdaySlot.cjs'
-import {music,rate} from '../brindis-6d3f/bells.mjs'
-import {duration} from '../brindis-6d3f/show.mjs'
+import {readFileSync} from 'node:fs'
+import {duration, route} from '../brindis-6d3f/show.mjs'
 
 test('One Saturday slot for the TV after both game events. No changes to the game clock.',()=>{
   const at=Date.parse('2026-12-26T22:59:00Z')
@@ -17,10 +17,13 @@ test('One Saturday slot for the TV after both game events. No changes to the gam
   assert.equal(slot.tvSlot(at-1000,at-1600,at-300000,agent),null)
   assert.equal(slot.tvSlot(at-1000,at-600000,at+1000,agent),null)
 })
-test('The local audio and the TV animation have the same duration',()=>{
-  const samples=music()
+test('The preview uses the same silent 25-second animation as the TV',()=>{
+  const html=readFileSync(new URL('../brindis-6d3f/index.html',import.meta.url),'utf8')
   assert.equal(duration,25)
-  assert.equal(samples.length,duration*rate)
-  assert.ok(samples.some(x=>x>.25))
-  assert.ok(samples.every(x=>Math.abs(x)<1))
+  assert.ok(html.includes("from './show.mjs'"))
+  assert.doesNotMatch(html,/AudioContext|<audio|bells\.mjs|<video/i)
+})
+
+test('Birthday flight starts in Richmond, Virginia and lands in Valencia, Spain',()=>{
+  assert.deepEqual(route,[[-77.436,37.541],[-.376,39.47]])
 })

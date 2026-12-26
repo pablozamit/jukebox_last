@@ -1,3 +1,4 @@
+import {coast} from './atlas.mjs'
 // La Catrina. Draw with a fixed timeline so the TV and the sound preview stay in sync.
 export const duration=25
 const full=Math.PI*2,ink='#180f24',gold='#ffbc40',cream='#fff0c3',teal='#42e1cc',coral='#f14252',pink='#ed5993'
@@ -183,9 +184,119 @@ function candles(c,t,glow){
   }
 }
 
+// City centres [longitude, latitude] in degrees. Project the markers, route and
+// coastlines in one coordinate system throughout both camera moves.
+export const route=[[-77.436,37.541],[-.376,39.47]]
+const smooth=n=>{const x=sat(n);return x*x*(3-2*x)}
+function airplane(c){
+  c.lineJoin='round'
+  path(c,'M-64 -9 L-85 -44 L-67 -44 L-34 -12 H-12 L-36 -76 L-16 -76 L29 -12 H58 Q102 0 58 12 H29 L-16 76 H-36 L-12 12 H-34 L-67 44 H-85 L-64 9 Q-91 0 -64 -9Z',cream,ink,6)
+  path(c,'M-28 -65H-14L-19 -72H-30ZM-28 65H-14L-19 72H-30ZM-77 -39H-68L-39 -11H-57ZM-77 39H-68L-39 11H-57Z',coral)
+  path(c,'M47 -9Q69 0 47 9L40 7Q48 0 40 -7Z','#125264')
+  for(let i=0;i<8;i++)oval(c,31-i*10,0,3.3,4,'#0e6471')
+}
+function pin(c,x,y,size,color){
+  move(c,x,y,0,size,()=>{
+    path(c,'M0 0C-6 -19 -45 -44 -45 -78A45 45 0 1 1 45 -78C45 -44 6 -19 0 0Z',color,ink,6)
+    oval(c,0,-78,33,33,cream)
+    move(c,0,-77,0,.84,k=>heart(k,coral))
+  })
+}
+function world(){
+  const m=11
+  const chart=layer(m*360,m*180,c=>{
+    const land=new Path2D(coast)
+    c.translate(180*m,90*m);c.scale(m,m)
+    c.lineJoin='round'
+    c.save();c.translate(0,.42);c.fillStyle='#063442';c.fill(land,'evenodd');c.restore()
+    const fill=c.createLinearGradient(0,-75,0,55)
+    fill.addColorStop(0,'#2ca696');fill.addColorStop(.58,'#147574');fill.addColorStop(1,'#0e4653')
+    c.fillStyle=fill;c.strokeStyle='#6cceb1';c.lineWidth=.2
+    c.fill(land,'evenodd');c.stroke(land)
+    c.strokeStyle='#9ff2dc27';c.lineWidth=.1;c.beginPath()
+    for(let i=-180;i<=180;i+=10){c.moveTo(i,-90);c.lineTo(i,90)}
+    for(let i=-90;i<=90;i+=10){c.moveTo(-180,i);c.lineTo(180,i)}
+    c.stroke()
+  })
+  return (c,t)=>{
+    c.save()
+    const zoom=smooth((t-.36)/2.15),pan=smooth((t-4.22)/2.25)
+    const unit=4.46+7.82*zoom+5.25*pan
+    const center=-38.9*zoom+38.524*pan
+    const ox=800-center*unit,oy=450+unit*(8+35*zoom-3.53*pan)
+    const project=p=>[ox+unit*p[0],oy-unit*p[1]]
+    const [x0,y0]=project(route[0]),[x1,y1]=project(route[1])
+    const bg=c.createRadialGradient(800,440,55,800,440,890)
+    bg.addColorStop(0,'#133b55');bg.addColorStop(.85,'#0c182f');bg.addColorStop(1,'#0c1224')
+    c.fillStyle=bg;c.fillRect(0,0,1600,900)
+    const left=ox-180*unit,top=oy-90*unit
+    c.drawImage(chart,left,top,360*unit,180*unit)
+    if(left>0)c.drawImage(chart,left-360*unit,top,360*unit,180*unit)
+    const fade=c.createLinearGradient(0,0,0,900)
+    fade.addColorStop(0,'#150c24cc');fade.addColorStop(.28,'#150c2405')
+    fade.addColorStop(.58,'#150c2405');fade.addColorStop(1,'#150c24cc')
+    c.fillStyle=fade;c.fillRect(0,0,1600,900)
+    for(let i=0;i<25;i++){
+      const x=(i*873+70)%1600,y=(i*171+50)%900
+      if(y<240||y>690)stars(c,x,y,.3+.15*Math.sin(t*3+i),cream)
+    }
+    const u=smooth((t-1.42)/4.21)
+    const arc=unit*16.5
+    const point=v=>[x0+(x1-x0)*v,y0+(y1-y0)*v-arc*4*v*(1-v)]
+    const [x,y]=point(u)
+    c.lineCap='round'
+    c.beginPath();c.moveTo(x0,y0)
+    c.quadraticCurveTo(x0+(x1-x0)*u*.5,y0+((y1-y0)*.5-2*arc)*u,x,y)
+    c.setLineDash([12,18]);c.lineWidth=11;c.strokeStyle='#160f24b0';c.stroke()
+    c.lineWidth=6;c.strokeStyle=gold;c.stroke();c.setLineDash([])
+    const place=(px,py,name,region,s,col)=>{
+      if(s<=.01)return
+      move(c,px,py,0,s,()=>{
+        const pulse=(t*1.14)%1
+        c.beginPath();c.arc(0,0,21+pulse*55,0,full)
+        c.save();c.globalAlpha=1-pulse;c.strokeStyle=col;c.lineWidth=4;c.stroke();c.restore()
+        oval(c,0,0,14,14,cream);oval(c,0,0,8,8,coral)
+        label(c,name,0,82,74,cream,ink,12)
+        label(c,region,0,126,40,col,ink,9)
+      })
+    }
+    const first=reveal(t/.65)*(1-smooth((t-4.65)/.81))
+    const last=reveal((t-1.66)/.7)*(1+.25*pan)
+    const arrival=reveal((t-5.56)/.48)
+    place(x0,y0,'RICHMOND','VIRGINIA',first,gold)
+    place(x1,y1,'VALENCIA','SPAIN',last,gold)
+    if(t<1.6)pin(c,x0,y0,first*(1-smooth((t-1.23)/.37)),gold)
+    if(t>=1.13&&t<5.74){
+      const size=reveal((t-1.13)/.48)*(1-smooth((t-5.35)/.39))
+      move(c,x,y,Math.atan2(y1-y0-4*arc*(1-2*u),x1-x0),size,airplane)
+      pin(c,x,y-28*size,size*.79,coral)
+    }
+    if(t>=5.56){
+      pin(c,x1,y1,arrival*1.23,coral)
+      const age=t-5.56
+      for(let j=0;j<175;j++){
+        const a=j*2.39996,life=age-(j%35)*.049
+        if(life<=0)continue
+        const reach=(106+j*331%825)*(1-Math.exp(-life*1.6))
+        const dx=reach*Math.cos(a)*1.25,dy=reach*Math.sin(a)-80-64*life
+        if(Math.abs(dx)<215&&dy>-187&&dy<202)continue
+        const s=(.42+(j*37%105)/100)*reveal(life/.38)
+        move(c,x1+dx,y1+dy,.38*Math.sin(a+life*3),s,k=>heart(k,[coral,pink,gold,'#ff7781'][j%4]))
+      }
+    }
+    if(t<6.2){
+      c.globalAlpha=1-smooth((t-5.45)/.75)
+      label(c,'LA CATRINA',800,833,44,gold,ink,5)
+      stars(c,665,817,.65,gold);stars(c,935,817,.65,gold)
+    }
+    c.restore()
+  }
+}
+
 export async function makeShow(canvas){
   const font=new FontFace('Barlow Condensed','url(/type/barlow-condensed-800.woff2)',{weight:'800'})
   try{document.fonts.add(await font.load())}catch{}
+  const flight=world()
   const bg=layer(1600,900,back),title=layer(1200,320,banner)
   const main=layer(1100,480,nameArt),message=layer(1200,230,ribbon)
   const face=layer(390,400,c=>{c.translate(195,242);skull(c)})
@@ -206,7 +317,7 @@ export async function makeShow(canvas){
     }
     ctx.restore()
   }
-  return time=>{
+  const party=time=>{
     const t=Math.max(0,time),beat=t*full*1.12
     ctx.drawImage(bg,0,0)
     for(const p of pieces){
@@ -227,15 +338,15 @@ export async function makeShow(canvas){
       }
     }
     draw(title,800,134-285*(1-reveal(t/.79)),1+.009*Math.sin(beat*.5))
-    const flip=sat((t-9.75)/.49)-sat((t-19.45)/.49)
+    const flip=sat((t-5.8)/.49)-sat((t-13.55)/.49)
     const arrive=reveal((t-.35)/.8)*(1-flip)
     if(flip>0){
-      const size=reveal((t-10.06)/.68)*(1-sat((t-19.08)/.53))
+      const size=reveal((t-6.1)/.68)*(1-sat((t-13.18)/.53))
       if(size>0){
         ctx.save();ctx.translate(800,410);ctx.scale(size,size);ctx.translate(-800,-410)
         ctx.translate(0,-53)
         draw(sweet,800,476,1)
-        candles(ctx,t,spark)
+        candles(ctx,t+5.9,spark)
         ctx.restore()
       }
     }
@@ -255,7 +366,7 @@ export async function makeShow(canvas){
       ctx.restore()
     }
     for(let i=0;i<3;i++){
-      const a=t-[1.65,10.48,20.45][i]
+      const a=t-[1.65,6.6,14.4][i]
       if(a<0||a>2.65)continue
       for(const side of [-1,1])for(let j=0;j<54;j++){
         const x=800+side*(766-(105+j*221%388)*a)
@@ -263,6 +374,17 @@ export async function makeShow(canvas){
         if(y>920||Math.abs(x-800)<330&&y<746)continue
         move(ctx,x,y,j+6*a,1,()=>{ctx.fillStyle=colors[j%6];ctx.fillRect(-8,-4,16,8*Math.cos(a*4+j))})
       }
+    }
+  }
+  return seconds=>{
+    if(seconds<7.7){flight(ctx,seconds);return}
+    const elapsed=seconds-7.7
+    party(elapsed)
+    if(elapsed<.82){
+      ctx.save()
+      ctx.globalAlpha=1-smooth(elapsed/.82)
+      flight(ctx,seconds)
+      ctx.restore()
     }
   }
 }
