@@ -83,9 +83,24 @@ export async function startTV() {
   // Only a dedicated local WebView2 display waits for the TV controller.
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
-  const feed = tvFeed()
   const params=new URLSearchParams(location.search)
   const controller=host&&params.get('bridge')==='3'
+  if(controller&&params.get('cue')==='flame'){
+    const {birthdayWindow,mountBirthday}=await import('./tvBirthday.js')
+    if(await birthdayWindow()){
+      const stage=await mountBirthday(root,host)
+      let stop
+      onAuthStateChanged(auth,user=>{
+        stop?.()
+        if(!user)return
+        stop=onSnapshot(doc(db,frequencyPath),{includeMetadataChanges:true},snap=>{
+          if(!snap.metadata.fromCache)stage.allow(!!readFrequency(snap))
+        },()=>stage.allow(false))
+      })
+      return
+    }
+  }
+  const feed = tvFeed()
   const options=controller?{cue:params.get('cue'),duration:Number(params.get('seconds')),quiz:Number(params.get('quiz')),
     report:(kind,duration)=>host.postMessage('program:'+kind+':'+duration)}:null
   const {story,start} = program(root,feed,host,options)
