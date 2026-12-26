@@ -2,12 +2,17 @@ import {rankInfo,rankText} from '../src/musicTools.mjs'
 import {displayTrack} from './tracks.mjs'
 
 const clock=at=>new Date(at).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})
+export function playedRequest(state){
+  const last=state?.lastRequest
+  return last?.id&&last.at>=state.nowPlaying?.sessionStart&&last.at<=state.now+60000?last:null
+}
+
 export function requestStatus(state){
   if(!state)return null
-  const {order,userProposals,playing,nowPlaying,now,delays,lastRequest,tracks,isBridgeActive}=state
+  const {order,userProposals,playing,nowPlaying,now,delays,tracks,isBridgeActive}=state
   const en=state.lang==='en'
   const own=order.filter(s=>userProposals.includes(s.id))
-  const last=lastRequest?.at>=nowPlaying?.sessionStart&&lastRequest?.at<=now+60000?lastRequest:null
+  const last=playedRequest(state)
   // 2.3.11 rounds the start when Kodi reports duration. The settlement
   // timestamp in cooldowns remains exact, including across reconnects.
   const active=last&&playing===last.id&&isBridgeActive&&(

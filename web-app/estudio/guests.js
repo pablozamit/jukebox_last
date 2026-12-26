@@ -1,3 +1,4 @@
+import {rig,dancePose,rest,crown} from './djDance.js'
 import * as T from 'three'
 import {createAvatar} from '../src/map/createAvatar.js'
 import {CATALOG_BY_ID,DEFAULT_EQUIPPED} from '../../shared/socialCatalog.mjs'
@@ -63,7 +64,7 @@ function visitor(p){
   model.position.y=.04
   root.add(model,label,foot)
   room.add(root)
-  return {root,model,label,name:p.name||'DJ'}
+  return {root,model,label,joints:rig(model),name:p.name||'DJ'}
 }
 
 // When several people arrive at the same preset, leave the local avatar
@@ -94,7 +95,7 @@ export function crowd(select){
   const projection=new T.Vector3()
   let last=0,playing=false,paused=false,layoutDirty=true,hx=Infinity,hz=Infinity
   return {
-    sync({people,paused:pause},dancing){
+    sync({people,paused:pause,leaderId,djId},dancing){
       playing=dancing;paused=pause
       const keep=new Set(),offsets={}
       for(const p of people){
@@ -108,6 +109,11 @@ export function crowd(select){
           member={...visitor(p),signature,phase:members.size*1.86}
           members.set(p.uid,member)
         }
+        const leader=leaderId===p.uid
+        if(leader&&!member.badge){member.badge=crown();member.root.add(member.badge)}
+        if(member.badge)member.badge.visible=leader
+        member.label.position.y=leader?2.08:p.guest?1.84:1.75
+        member.dj=djId===p.uid
         const point=p.guest?p:{x:slot[0],z:slot[1]}
         if(member.point?.x!==point.x||member.point?.z!==point.z)layoutDirty=true
         member.point=point
@@ -160,10 +166,16 @@ export function crowd(select){
           root.visible=false
           continue
         }
-        model.rotation.y=walking?Math.atan2(member.target.x-root.position.x,member.target.z-root.position.z):Math.atan2(dx,dz)
-        const t=ms*.0035+phase
-        model.rotation.z=reduce.matches?0:Math.sin(t)*(playing ? .068 : .013)
-        model.position.y=.04+(walking ? .04*Math.abs(Math.sin(ms*.009)) : playing&&!reduce.matches ? .033*Math.abs(Math.sin(t)) : 0)
+        if(member.dj&&playing&&!walking&&!reduce.matches){
+          dancePose(model,member.joints,ms*.001,.04,Math.atan2(dx,dz))
+          member.dancing=true
+        }else{
+          if(member.dancing){rest(model,member.joints);member.dancing=false}
+          model.rotation.y=walking?Math.atan2(member.target.x-root.position.x,member.target.z-root.position.z):Math.atan2(dx,dz)
+          const t=ms*.0035+phase
+          model.rotation.z=reduce.matches?0:Math.sin(t)*(playing ? .068 : .013)
+          model.position.y=.04+(walking ? .04*Math.abs(Math.sin(ms*.009)) : playing&&!reduce.matches ? .033*Math.abs(Math.sin(t)) : 0)
+        }
         label.scale.setScalar(Math.min(1.9,Math.max(.82,d*.22)))
         label.scale.y*=.205
         visible=true

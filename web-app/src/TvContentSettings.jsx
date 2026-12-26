@@ -63,7 +63,7 @@ export default function TvContentSettings({lang,off}){
         [never,tr('Menos','Less'),tr('Normal','Normal'),tr('Más','More')]
       return <div key={key} className="pb-3" role="group" aria-label={label} data-frequency={key}>
         <div className="flex justify-between items-center gap-1 mb-1 text-sm font-medium">
-          <span>{label}{key==='quiz'?tr(' · preguntas por hora',' · questions per hour'):''}</span>
+          <span>{label}{key==='quiz'?tr(' · máximo por hora',' · maximum per hour'):''}</span>
           {pending[key]!=null&&<small role="status">{tr('Guardando…','Saving…')}</small>}
         </div>
         <div className="flex p-1 rounded-xl bg-black/40 gap-1">
@@ -75,7 +75,7 @@ export default function TvContentSettings({lang,off}){
           </button>)}
         </div>
         {key==='quiz'&&values&&<p className="text-xs mt-1.5 text-zinc-400" aria-live="polite">
-          {selected?tr('Mínimo '+60/selected+' min entre preguntas. Depende de los pases disponibles.','At least '+60/selected+' min apart, subject to available slots.'):
+          {selected?tr('Sin DJs visibles se pausa. Con 1–3, una por hora como máximo. Desde 4, cada '+60/selected+' min si hay pase. Dos rondas sin respuestas pausan el juego 45 min.','Paused without visible DJs. Up to one per hour for 1–3 DJs. With 4 or more, every '+60/selected+' min if slots allow. Two unanswered rounds pause the game for 45 min.'):
             tr('No se abrirán nuevas rondas. La actual podrá terminar.','No new rounds. The current round can finish.')}
         </p>}
       </div>

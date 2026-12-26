@@ -9,10 +9,14 @@ export function quizSlot(feed,host){
   if(host)try{shown=Number(localStorage.getItem(key))}catch{}
   return ()=>{
     const now=feed.now(),q=feed.quiz?.()
-    const {rotation,playing}=feed.read(now)
+    const {rotation,playing,audience=0}=feed.read(now)
     const active=q&&q.ends>now&&!q.result
-    const result=q&&q.ends<=now&&now-q.ends<25*60000&&shown!==q.started
-    const due=host&&playing&&questionDue(rotation,q,now)
+    if(host&&q&&q.ends<=now&&!q.result&&(!q.total||now-q.ends>=25*60000)){
+      feed.requestQuiz('quiz-close').catch(()=>{})
+      return null
+    }
+    const result=q?.total>0&&q.ends<=now&&now-q.ends<25*60000&&shown!==q.started
+    const due=host&&playing&&questionDue(rotation,q,now,audience)
     if(!active&&!result&&!due)return null
     const slot={data:active||result?q:null,failed:false,waiting:false}
     const request=result&&!q.result?'quiz-close':due&&!result&&!active?'quiz-open':null

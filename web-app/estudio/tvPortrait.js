@@ -1,3 +1,4 @@
+import {rig,dancePose} from './djDance.js'
 import * as T from 'three'
 import { dressed, disposeObject } from './guests.js'
 
@@ -38,23 +39,13 @@ export function tvPortrait(renderer){
     deck.position.y=y
     turntable.add(deck)
   }
-  let actor,look,arm
+  let actor,look,joints
   function mount(outfit){
     if(actor)disposeObject(actor)
     actor=null;look=outfit
     if(!outfit)return
     actor=dressed(outfit)
-    // The guest model ends with two pairs of sleeve/hand meshes. Pivot the
-    // outer arm at the shoulder and carry its bracelet along with the hand.
-    arm=new T.Group()
-    arm.position.set(.223,.785,0)
-    const parts=actor.children.slice(-2)
-    if(outfit.accessory==='bracelet-music'){
-      const band=actor.children.find(c=>c.position.y===.47&&c.position.x===.23)
-      if(band)parts.push(band)
-    }
-    actor.add(arm)
-    for(const part of parts)arm.attach(part)
+    joints=rig(actor)
     turntable.add(actor)
   }
   return (outfit,time)=>{
@@ -69,8 +60,8 @@ export function tvPortrait(renderer){
     camera.updateProjectionMatrix()
     const t=reduced.matches?3:time
     const arrive=Math.min(1,t/1.1)
-    actor.rotation.y=.21+.24*Math.sin(t*1.55)-1.4*(1-arrive)**3
-    arm.rotation.z=.12+2.25*Math.min(1,Math.max(0,(t-.42)*2),Math.max(0,(3.4-t)*2))+.14*Math.sin(t*10)
+    dancePose(actor,joints,t,0,.2+.17*Math.sin(t*1.55)-1.4*(1-arrive)**3)
+    halo.scale.setScalar(1+.045*Math.sin(t*Math.PI*112/30))
     turntable.rotation.x=.14
     turntable.position.y=.018*Math.sin(t*4.5)
     renderer.autoClear=false

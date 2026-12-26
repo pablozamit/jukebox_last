@@ -1,3 +1,5 @@
+import {visitorKey} from './guestPresence.mjs'
+import {samePlay} from './djStage.mjs'
 import {auth,db} from './firebase'
 import {doc,onSnapshot} from 'firebase/firestore'
 import {Compass} from 'lucide-react'
@@ -76,12 +78,60 @@ export function ConnectedRoom(props){
     favorites,queueSongs,cooldowns,maxProposals,maxVotes,getServerTime,social}=props
   const tracks=useMemo(()=>catalog.filter(s=>!s.blocked&&(s.available!==false||activeQueue[s.id])),[catalog,activeQueue])
 
+  const playing=resolveSongId(nowPlaying,catalog)
+  const start=nowPlaying?.startedAt
+  const [stage,setStage]=useState(null)
+  const [ids,setIds]=useState({})
+  const roster=JSON.stringify((social?.people||[]).map(p=>p.uid).sort())
+  const hasOthers=roster!=='[]'
+  useEffect(()=>{
+    let done=false
+    const entries=JSON.parse(roster)
+    Promise.all(entries.map(async id=>[id.startsWith('guest-')?id:await visitorKey(id),id]))
+      .then(rows=>{if(!done)setIds(Object.fromEntries(rows))}).catch(()=>{})
+    return ()=>{done=true}
+  },[roster])
+  const [guestLeader,setGuestLeader]=useState(null)
+  useEffect(()=>{
+    let done=false
+    if(props.leaderId)visitorKey(props.leaderId).then(hash=>{
+      if(!done)setGuestLeader({id:props.leaderId,publicId:'guest-'+hash})
+    }).catch(()=>{})
+    return ()=>{done=true}
+  },[props.leaderId])
+  useEffect(()=>{
+    if(IS_LOCAL_DEMO||!userId||!hasOthers||!isBridgeActive||!playing||!start)return
+    const controller=new AbortController()
+    let timer
+    async function update(retry){
+      try{
+        const current=auth.currentUser
+        if(!current||current.uid!==userId)return
+        const token=await current.getIdToken()
+        const res=await fetch('/api/night',{method:'POST',signal:controller.signal,
+          headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+          body:JSON.stringify({action:'stage'})})
+        const event=res.ok&&await res.json()
+        if(samePlay(event,playing,start)&&!controller.signal.aborted){
+          setStage(event)
+          return
+        }
+      }catch{ /* The room can still run without the guest solo. */ }
+      if(retry&&!controller.signal.aborted)timer=setTimeout(()=>update(false),4500)
+    }
+    timer=setTimeout(()=>update(true),850)
+    return ()=>{clearTimeout(timer);controller.abort()}
+  },[playing,start,isBridgeActive,userId,hasOthers])
+
   function sync(){
     const viewer=ref.current?.contentWindow?.catrinaViewer
     if(!viewer)return false
-    const playing=resolveSongId(nowPlaying,catalog)
     const now=getServerTime()
     viewer.sync({
+      ownLeader:!!userId&&props.leaderId===userId,
+      leaderId:social?.people?.some(p=>p.uid===props.leaderId)?props.leaderId:
+        guestLeader?.id===props.leaderId?guestLeader?.publicId:null,
+      djId:isBridgeActive&&samePlay(stage,playing,start)?ids[stage.id]:null,
       tracks,playing,nowPlaying,connection:props.connection,delays:props.delays,
       lastRequest:userData?.lastRequestPlayed,catalogLoading:props.catalogLoading,
       catalogError:props.catalogError,online:props.online,retryCatalog:props.retryCatalog,isBridgeActive,now,showMusic,getServerTime,overlayOpen:props.overlayOpen||props.needsName,
@@ -200,7 +250,7 @@ export function ConnectedRoom(props){
   </div>
   return <>
     {!painted&&!props.fast&&<div role="status" className="fixed inset-0 grid place-items-center text-amber-100">{props.lang==='en'?'Opening the bar…':'Abriendo el bar…'}</div>}
-    {source&&<iframe ref={ref} title="La Catrina 3D" srcDoc={source} allowFullScreen
+    {source&&<iframe ref={ref} title="La Catrina 3D" srcDoc={source} allow="web-share" allowFullScreen
     style={{position:'fixed',inset:0,width:'100%',height:'100dvh',border:0,zIndex:1}}
     onLoad={onViewerLoad}/>}
     {(musicOpen||props.overlayOpen||social?.expanded)&&createPortal(

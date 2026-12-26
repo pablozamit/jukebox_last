@@ -106,7 +106,8 @@ export function planPass(data, prior, now) {
   }
   // With no music data, keep the guide and the map in circulation.
   const guideDue=last.length>=5&&!last.slice(0,5).includes('tutorial')
-  offer('tutorial',guideDue?150:!live||!songs.length?88:64,2)
+  // Don't displace the DJ with an optional guide just because the queue is empty.
+  if(!portrait||guideDue)offer('tutorial',guideDue?150:!live||!songs.length?88:64,2)
   offer('missions',66,3)
   offer('map',52,2)
   eligible.sort((a,b)=>b.score-a.score)

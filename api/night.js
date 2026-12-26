@@ -48,7 +48,20 @@ const announcement='/nightEggs/tv:latest:mission'
 async function publicLook(j,uid,now){
   if(typeof uid!=='string'||!/^[a-zA-Z0-9_-]+$/.test(uid))return
   const snap=await firestore('/rooms/catrina/presence/'+uid,j)
-  if(!snap)return
+  if(!snap){
+    // Visitors can only be listed. Project just the heartbeat of this public avatar.
+    const id=createHash('sha256').update('catrina-3d:'+uid).digest('hex').toUpperCase()
+    const rows=await firestore('/rooms/catrina:runQuery',j,'POST',{structuredQuery:{
+      from:[{collectionId:'visitors'}],select:{fields:[{fieldPath:'seen'}]},limit:1,
+      where:{fieldFilter:{field:{fieldPath:'__name__'},op:'EQUAL',value:{
+        referenceValue:base.split('/v1/')[1]+'/rooms/catrina/visitors/'+id}}}
+    }})
+    const doc=rows[0]?.document
+    const until=Date.parse(doc?.fields?.seen?.timestampValue)+75000
+    if(doc?.name?.endsWith('/'+id)&&until>now)return {guest:id,until,
+      outfit:{top:'tee-teal',hair:'hair-short',colors:{top:'#24566a',hair:'#321f1e'}}}
+    return
+  }
   const {expiresAt,equipped}=fields(snap.fields)
   const until=typeof expiresAt==='number'?expiresAt:Date.parse(expiresAt)
   if(!(until>now)||!equipped)return
@@ -63,21 +76,26 @@ async function publicLook(j,uid,now){
   if(Object.keys(colors).length)outfit.colors=colors
   return {outfit,until}
 }
-async function tvEvents(j,now){
+async function tvEvents(j,now,stage=false){
   const [record,plays]=await Promise.all([
-    firestore(announcement,j).catch(()=>null),
-    recent(j,'','playbackAttempts','confirmedAt',now-180000).catch(()=>[])
+    stage?null:firestore(announcement,j).catch(()=>null),
+    recent(j,'','playbackAttempts','confirmedAt',now-(stage?900000:180000)).catch(()=>[])
   ])
   const event=record&&fields(record.fields)
   const mission=event&&event.at>now-600000&&[1,2,4].includes(event.bit)?{at:event.at,bit:event.bit}:null
   const play=plays.at(-1)
   const dj=play?.status==='settled' && play.cohort?.find(entry=>
     play.awards?.[entry.uid]===10 && entry.participation?.some(p=>p.type==='proposal'))
+  if(stage){
+    const visible=dj&&await publicLook(j,dj.uid,now).catch(()=>null)
+    return visible?{songId:play.filename,at:play.confirmedAt,
+      id:visible.guest?'guest-'+visible.guest:createHash('sha256').update('catrina-3d:'+dj.uid).digest('hex').toUpperCase()}:{}
+  }
   const award=dj&&typeof dj.name==='string'&&!/@|https?:|www\./i.test(dj.name)
     ?{songId:play.filename,name:dj.name.slice(0,32),at:play.confirmedAt}:null
   if(award){
     const look=await publicLook(j,dj.uid,now).catch(()=>null)
-    if(look)award.look=look
+    if(look)award.look={outfit:look.outfit,until:look.until}
   }
   return {mission,award}
 }
@@ -170,7 +188,7 @@ module.exports=async function night(req,res){
   const at=Date.now()
   const action=req.body?.action
   const isQuiz=['quiz-open','quiz-answer','quiz-close'].includes(action)
-  if(!isQuiz&&!['moderate','clock','start','check','poster','hit','hood-hit','hood-note','tv','summary',...Object.keys(reports)].includes(action))return res.status(400).end()
+  if(!isQuiz&&!['moderate','clock','start','check','poster','hit','hood-hit','hood-note','tv','stage','summary',...Object.keys(reports)].includes(action))return res.status(400).end()
   try{
     const lib=await import('../shared/night.mjs')
     const c=lib.calendar(at)
@@ -205,7 +223,7 @@ module.exports=async function night(req,res){
     const j=await judge()
     if(isQuiz)return res.status(200).json(await quiz({firestore,fields,pack,token,j,uid,at,c,body:req.body}))
     if(action==='summary')return res.status(200).json(await summary(token,j,uid,c,lib))
-    if(action==='tv')return res.status(200).json(await tvEvents(j,at))
+    if(action==='tv'||action==='stage')return res.status(200).json(await tvEvents(j,at,action==='stage'))
     if(Object.hasOwn(reports,action))return reply(await reportPool(token,j,uid,reports[action],at,c))
     if(action==='check'||action==='start')return reply({run:await review(token,j,uid,at,c,action,lib)})
     const hood=action==='hood-hit'||action==='hood-note'

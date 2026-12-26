@@ -50,8 +50,25 @@ function resolveRound(r,until,pack){
     writes.push({update:{name:base+'/users/'+p.uid,fields:{quizReward:{mapValue:{fields}}}},
       updateMask:{fieldPaths:['quizReward']},currentDocument:{exists:true}})
   }
+  r.emptyRounds=people.length?0:(r.emptyRounds||0)+1
+  if(r.emptyRounds>=2){r.pauseUntil=r.ends+45*60000;r.emptyRounds=0}
   r.result=JSON.stringify({counts,correct:r.correct,podium})
   return writes
+}
+// Count only public, unexpired sessions. No names or coordinates are needed.
+async function audienceSize(firestore,j,now){
+  async function count(collectionId,fieldPath,grace){
+    const field={fieldPath}
+    const rows=await firestore('/rooms/catrina:runQuery',j,'POST',{structuredQuery:{
+      from:[{collectionId}],select:{fields:[field]},orderBy:[{field,direction:'DESCENDING'}],limit:4
+    }})
+    return rows.filter(row=>{
+      const value=row.document?.fields?.[fieldPath]
+      return (Number(value?.integerValue)||Date.parse(value?.timestampValue))>now-grace
+    }).length
+  }
+  const [guests,members]=await Promise.all([count('visitors','seen',75000),count('presence','expiresAt',0)])
+  return guests+members
 }
 async function quiz({firestore,fields,pack,token,j,uid,at,c,body}){
   const {action,pick,round}=body
@@ -81,7 +98,10 @@ async function quiz({firestore,fields,pack,token,j,uid,at,c,body}){
       if((setting&&![1,2,3,4,5].includes(fields(setting.fields).every))||!player.songId||
         !player.startedAt||player.startedAt!==body.track||!(now-player.lastActive<300000)||
         now-player.startedAt>300000||now+duration>=c.close)return reply('inactive')
-      r=nextRound(r,now,c.night)
+      const audience=await audienceSize(firestore,j,now)
+      if(!questionDue(fields(rotation?.fields),r,now,audience))return reply('waiting')
+      const emptyRounds=r?.night===c.night?r.emptyRounds||0:0
+      r={...nextRound(r,Date.now(),c.night),emptyRounds}
       status='opened'
     }else if(action==='quiz-answer'&&r&&r.started===round&&!r.result&&at>=r.started&&at<r.ends){
       const players=JSON.parse(r.players)

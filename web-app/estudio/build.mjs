@@ -9,6 +9,8 @@ let html = await readFile(file('./frame.html'),'utf8')
 const touchCSS = await readFile(file('./touchSelection.css'),'utf8')
 html=html.replace('</style>',touchCSS+'</style>')
 if(music){
+  const mark=(await readFile(file('../src/tv-skull.svg'))).toString('base64')
+  html=html.replace('<!-- bundle -->','<img hidden id="poster-mark" alt="" src="data:image/svg+xml;base64,'+mark+'"><!-- bundle -->')
   const css = await readFile(file('./music.css'),'utf8') + await readFile(file('./explore.css'),'utf8') + await readFile(file('./meet.css'),'utf8')
   html=html.replace('</style>',css+'</style>')
     .replace('Recorrido 3D','Jukebox 3D')

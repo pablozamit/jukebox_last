@@ -1,3 +1,4 @@
+import {quizAudience} from './djStage.mjs'
 import { onAuthStateChanged } from 'firebase/auth'
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
 import { frequencyPath, readFrequency } from './tvFrequency.mjs'
@@ -20,12 +21,10 @@ function observe(render, signal) {
     ]
     const rows = [[], []], ready = [false,false]
     let retry, closed = false, previous = ''
-    let active = false
     const sync = () => {
       if (closed) return
       const live = ready.every(Boolean) && navigator.onLine
-      if (live !== active) signal(live)
-      active = live
+      signal(live,live?quizAudience(...rows,Date.now()):0)
       const people = live ? tvRoster(...rows, Date.now()) : []
       const next = JSON.stringify(people)
       if (next !== previous) render(people)
@@ -117,7 +116,8 @@ export async function startTV() {
         }
       })
     })
-    observe(render, online => {
+    observe(render, (online,count=0) => {
+      feed.setAudience(count)
       live = online
       badge.hidden = !online || !stage.childElementCount
     })

@@ -1,3 +1,4 @@
+import {soloLeader} from '../djStage.mjs'
 import {applyPolicy} from '../catalogPolicy.mjs'
 import { useEffect, useState, useMemo } from 'react';
 import { collection, doc, onSnapshot } from 'firebase/firestore';
@@ -23,6 +24,7 @@ export function useJukeboxData({ toast, t }) {
   const [cooldowns, setCooldowns] = useState({});
   const [activeUsersCount, setActiveUsersCount] = useState(0);
   const [playedHistory, setPlayedHistory] = useState([]);
+  const [leaderId,setLeaderId] = useState(null);
   const [nightlyTop, setNightlyTop] = useState(null);
   const [lastNightTop, setLastNightTop] = useState(null);
   const [weeklyTop, setWeeklyTop] = useState(null);
@@ -113,7 +115,8 @@ export function useJukeboxData({ toast, t }) {
   // Current night, saved last night, and weekly leaderboards from the bridge.
   useEffect(() => {
     const readTop = (snap, setter) => {
-      if (!snap.exists()) { setter(null); return; }
+      if(setter===setNightlyTop)setLeaderId(soloLeader(snap?.data()?.points));
+      if (!snap?.exists()) { setter(null); return; }
       const { points = {}, names = {} } = snap.data();
       const best = Object.entries(points).reduce((top, [uid, value]) => {
         const score = Number(value) || 0;
@@ -126,10 +129,10 @@ export function useJukeboxData({ toast, t }) {
       [doc(db, 'leaderboard', 'ultima_noche'), setLastNightTop],
       [doc(db, 'leaderboard', 'semana'), setWeeklyTop],
     ];
-    const unsubscribers = refs.map(([ref, setter]) => onSnapshot(ref, snap => readTop(snap, setter), () => setter(null)));
+    const unsubscribers = refs.map(([ref, setter]) => onSnapshot(ref, snap => readTop(snap, setter), () => readTop(null, setter)));
     return () => unsubscribers.forEach(unsubscribe => unsubscribe());
   }, [t]);
 
-  return { catalog, loading, online, delays, catalogError, retryCatalog:()=>{setCatalogError(false);setLoading(!catalog.length);setRetry(n=>n+1)}, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop, lastNightTop, weeklyTop };
+  return { catalog, loading, online, delays, catalogError, retryCatalog:()=>{setCatalogError(false);setLoading(!catalog.length);setRetry(n=>n+1)}, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, leaderId, nightlyTop, lastNightTop, weeklyTop };
 }
 

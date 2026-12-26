@@ -1,4 +1,5 @@
-import {requestStatus} from './requestStatus.mjs'
+import {songStory} from './songStory.js'
+import {requestStatus,playedRequest} from './requestStatus.mjs'
 import * as T from 'three'
 import {searchMusic,savedSearches,rankInfo,rankText,remainingTime,balanceText} from '../src/musicTools.mjs'
 import {room} from './model.js'
@@ -56,7 +57,7 @@ let queue=new Map(connected?[]:[[2,7],[4,5],[1,4],[6,2],[8,1]])
 let fav=new Set(),proposals=new Set(),votes=new Set()
 const count=id=>(queue.get(id)||0)+(connected?0:Number(votes.has(id)))
 let mode='home',term='',open=true,quick=false
-const {group,cabinet,hero,refresh,equip,setPatch,walk,dock}=machine()
+const {group,cabinet,hero,refresh,equip,setPatch,walk,dock,danceAt,celebrate}=machine()
 const guests=connected?crowd(uid=>meeting.select(uid)):null
 const tv=connected?television():null
 refresh(current)
@@ -118,7 +119,7 @@ const fans=fanSecret(room,()=>tour.pause(),()=>tour.invalidate())
 const meeting=connected?meet(()=>live,icon,guests,()=>{tour.pause();tour.invalidate()},type=>tour.meetAt(type),
   ()=>!open&&!details.active()&&!night.active()&&!fans.open()&&!board?.active()&&!basics.open,()=>tour.invalidate()):null
 const tour=attachStation({
-  group,hero,walk,positionNotes,mystery,spray:details.spray,
+  group,hero,walk,danceAt,positionNotes,mystery,spray:details.spray,
   splash(){night.notify(live?.lang==='en'?'Staff only! 💦':'¡Solo personal! 💦')},
   position(x,z){
     // The street extension uses its shared meeting point.
@@ -134,7 +135,7 @@ const tour=attachStation({
     const dropping=fans.tick(now)
     const moving=guests?.tick(now,camera,dirty,hero,arrivalYaw)
     meeting?.update(camera)
-    return moving||dropping
+    return danceAt(now)||moving||dropping
   },
   interaction(camera,player,tableAction){
     if(tour.zoomed)return {label:t('Salir del zoom'),run:()=>tour.focusTV()}
@@ -326,6 +327,14 @@ function listIntro(list){
       name.textContent=status.title+' · '+status.label
       card.append(name)
       line(card,status.detail)
+      const played=playedRequest(live)
+      const song=played&&songs.find(s=>s.id===played.id)
+      if(song){
+        const label=say('Compartir historia','Share story')+(status.id===song.id?'':' · '+song.song)
+        const button=action(label,()=>songStory(song,played.at,en()))
+        button.classList.add('share-song')
+        card.append(button)
+      }
       list.append(card)
     }
   }
@@ -762,6 +771,7 @@ if(connected){
     current=track
     refresh(track);tv.update(track,progress)
     guests.sync(next,playing);equip(next.equipped)
+    celebrate(next.ownLeader,playing&&requestStatus(next)?.type==='playing')
     meeting.sync(old)
     if(open)guests.dock()
     setPatch(next.backPatch,()=>tour.invalidate())
@@ -769,6 +779,7 @@ if(connected){
     fav=new Set(next.favorites);proposals=new Set(next.userProposals);votes=new Set(next.userVotes)
     maxP=next.maxProposals;maxV=next.maxVotes
     if(old?.session&&old.session!==next.session){
+      document.querySelector('.song-story')?.close()
       searchRevision++
       term='';receipt=null;notice=''
       for(const key of Object.keys(places))delete places[key]
@@ -788,7 +799,7 @@ if(connected){
     if(mode==='home')updateNow()
     else {
       if(receipt&&old?.order.some(s=>s.id===receipt)&&!queue.has(receipt)){receipt=null;notice=''}
-      const signature=JSON.stringify([next.lang,next.queue,next.favorites,next.userProposals,next.userVotes,maxP,maxV,next.ready,next.playing,next.isBridgeActive,next.cooldowns,next.catalogError,next.catalogLoading,next.online,next.connection,next.lastRequest,next.delays,Math.floor(next.now/60000)])
+      const signature=JSON.stringify([next.lang,next.queue,next.favorites,next.userProposals,next.userVotes,maxP,maxV,next.ready,next.playing,next.isBridgeActive,next.cooldowns,next.catalogError,next.catalogLoading,next.online,next.connection,next.lastRequest,next.nowPlaying?.sessionStart,next.delays,Math.floor(next.now/60000)])
       if(signature!==panel._last||next.tracks!==old?.tracks){
         panel._last=signature
         render(next.lang===old?.lang?notice:'')

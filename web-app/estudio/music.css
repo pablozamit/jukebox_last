@@ -371,3 +371,16 @@ body[data-connected] .now>div:nth-child(2){min-width:0}
 #station [data-status] b{font-family:inherit}
 #station [data-status]>svg{flex-shrink:0}
 #station .options #missions{overflow:hidden}
+
+@font-face{font-family:"Catrina Poster";src:url('/type/barlow-condensed-800.woff2') format('woff2');font-weight:800;font-display:swap}
+#station .request-status .share-song{background:#98eed8;color:#0b302d;border:none;margin:11px 0 0;font-weight:800;min-height:44px;padding:8px 14px}
+dialog.song-story{margin:auto;padding:16px;border:1px solid #ffcf8866;border-radius:22px;background:#1a1219;color:#fff0ce;width:min(370px,94vw);max-height:94dvh;text-align:center;box-sizing:border-box;font:600 15px system-ui;overflow:auto}
+.song-story::backdrop{background:#070309dc}
+.song-story h2{font-size:20px;margin:0 0 12px;line-height:36px}
+.song-story img:not([hidden]){display:block;width:auto;height:min(60dvh,126vw);max-width:100%;margin:auto;border-radius:12px;object-fit:contain}
+html[data-jukebox-ui] .song-story img{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.song-story p{font-size:13px;font-weight:500;line-height:1.4;margin:12px auto;color:#edd6bd}
+.song-story :is(button,a):not([hidden]){display:inline-flex;justify-content:center;align-items:center;color:#241620;background:#ffda99;border:0;border-radius:12px;min-height:44px;font:700 14px system-ui;padding:0 12px;text-decoration:none;cursor:pointer;margin:2px}
+.song-story button:first-of-type:not([hidden]){position:absolute;top:7px;right:9px;color:#ffda99;background:none;font-size:26px}
+.song-story button+ a:not([hidden]){background:#8ee8d0}
+@media(max-height:680px){.song-story img:not([hidden]){height:48dvh}}

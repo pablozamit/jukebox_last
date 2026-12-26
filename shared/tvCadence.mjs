@@ -12,8 +12,9 @@ export function readRotation(data){
   }
   return settings
 }
-export function questionDue(settings,previous,now){
-  const count=readRotation(settings).quiz
+export function questionDue(settings,previous,now,audience=Infinity){
+  if(!(audience>0)||previous?.pauseUntil>now)return false
+  const count=Math.min(readRotation(settings).quiz,audience<4?1:4)
   return count>0&&(!previous||now-previous.started>=3600000/count)
 }
 const groups={leader:'ranking',closing:'ranking',duel:'queue',request:'queue',achievement:'missions'}

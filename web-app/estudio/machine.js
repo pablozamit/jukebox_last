@@ -1,3 +1,4 @@
+import {rig,dancePose,rest,crown} from './djDance.js'
 import * as T from 'three'
 import {patchImage} from '../src/djLevels.mjs'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -174,22 +175,6 @@ export function machine(){
     const light=new T.PointLight(c,power,2.8)
     light.position.set(x,y,z);group.add(light)
   }
-  // Joint pivots live on the model, so custom clothes move with the limbs.
-  function rig(model){
-    const joints=[]
-    for(const side of [-1,1]){
-      for(const arm of [false,true]){
-        const pivot=new T.Group()
-        pivot.position.set(side*(arm ? .22:.1),arm ? .79:.37,0)
-        const parts=model.children.filter(({isMesh,position:{x,y}})=>isMesh&&side*x>0&&
-          (arm?Math.abs(x)>=.22&&y>.38&&y<.7:Math.abs(x)<=.12&&y<.31))
-        for(const mesh of parts){mesh.position.sub(pivot.position);pivot.add(mesh)}
-        model.add(pivot)
-        joints.push({pivot,side,arm})
-      }
-    }
-    return joints
-  }
   const originalRig=rig(original)
   const patch=new T.Mesh(new T.PlaneGeometry(.292,.292),new T.MeshBasicMaterial({transparent:true,depthWrite:false}))
   patch.rotation.y=pi
@@ -209,7 +194,37 @@ export function machine(){
     patch.material.needsUpdate=true
   }
   let custom,appearance,joints=originalRig
+  let leaderCrown,perform=false,dancing=false,busy=false,lastBeat=-Infinity
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  function celebrate(leader,dj){
+    if(leader&&!leaderCrown){leaderCrown=crown();hero.add(leaderCrown)}
+    if(leaderCrown)leaderCrown.visible=!!leader
+    perform=!!dj
+  }
+  function stopDance(){
+    if(!dancing)return false
+    rest(custom||original,joints)
+    patch.position.set(0,.61,-.17)
+    patch.rotation.set(0,pi,0)
+    dancing=false
+    return true
+  }
+  function danceAt(now){
+    if(busy||!perform||reduce.matches)return stopDance()
+    if(document.hidden||now-lastBeat<1000/24)return false
+    lastBeat=now
+    dancing=true
+    const body=custom||original
+    dancePose(body,joints,now*.001)
+    patch.position.set(0,.61,-.17).applyQuaternion(body.quaternion).add(body.position)
+    patch.quaternion.copy(body.quaternion)
+    patch.rotateY(pi)
+    return true
+  }
   function walk(phase,amount,sideways,punch=0){
+    busy=amount>.001||punch>.001
+    if(!busy&&dancing&&perform&&!reduce.matches)return
+    stopDance()
     const body=custom||original
     body.position.y=.024*Math.abs(Math.sin(phase))*amount
     patch.position.y=.61+body.position.y
@@ -228,6 +243,7 @@ export function machine(){
   function equip(items){
     const key=JSON.stringify(items)
     if(key===appearance)return
+    stopDance()
     appearance=key
     if(custom)disposeObject(custom)
     original.visible=!items
@@ -235,5 +251,5 @@ export function machine(){
     joints=custom?rig(custom):originalRig
     if(custom)hero.add(custom)
   }
-  return {group,cabinet,hero,refresh,equip,setPatch,walk,dock}
+  return {group,cabinet,hero,refresh,equip,setPatch,walk,dock,danceAt,celebrate}
 }

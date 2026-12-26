@@ -136,3 +136,8 @@
   .cast[data-program="last-call"] h1{font-size:11.2vw}
   .cast[data-program="last-call"] p{font-size:4.7vw;text-wrap:balance}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .tv-dj-score b{animation:djPoints .6s .78s both;transform-origin:center}
+  @keyframes djPoints{0%{opacity:0;transform:scale(.6) translateY(.2em)}60%{opacity:1;transform:scale(1.13)}100%{transform:scale(1)}}
+}

@@ -57,7 +57,7 @@ export default function App({ Venue = null }) {
 
   const { getServerTime, currentTime } = useServerTime();
 
-  const { catalog, loading, online, delays, catalogError, retryCatalog, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, nightlyTop, lastNightTop, weeklyTop } = useJukeboxData({ toast, t });
+  const { catalog, loading, online, delays, catalogError, retryCatalog, activeQueue, nowPlaying, cooldowns, activeUsersCount, playedHistory, leaderId, nightlyTop, lastNightTop, weeklyTop } = useJukeboxData({ toast, t });
 
   const {
     userId,
@@ -488,7 +488,7 @@ export default function App({ Venue = null }) {
         login={!isRegistered?()=>{setAuthMode('login');setShowLogin(true)}:null}/>}
       <LiveQuiz userId={userId} ready={!!(userId&&userData&&!needsName)} lang={lang} now={getServerTime}
         open={quizOpen} setOpen={setQuizOpen} reward={userData?.quizReward}/>
-      {Venue && <Venue catalogLoading={loading} fast={fast} needsName={needsName}
+      {Venue && <Venue leaderId={leaderId} catalogLoading={loading} fast={fast} needsName={needsName}
         {...{ userId, userData, isRegistered, catalog, activeQueue, queueSongs, nowPlaying, isBridgeActive,
           cooldowns, delays, connection, online, catalogError, retryCatalog, favorites, userVotes, userProposals, getServerTime, lang, setLang,
           handleVote, handleRemoveAction, toggleFavorite }}

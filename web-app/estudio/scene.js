@@ -368,6 +368,7 @@ function frame(now){
   if(locked()){
     onRoad(0,0,0,true)
     quality.noteRender(now,false)
+    if(station.danceAt?.(now))dirty=true
     if(dirty){
       atmosphere.update(now)
       renderer.render(scene,camera)

@@ -11,7 +11,7 @@ import {eventClock} from './tvSecrets.mjs'
 export function tvFeed() {
   let player, catalog, events={}, board=[], songs=[], listener, clockOffset=0
   const started=Date.now()
-  let quiz,rotation
+  let quiz,rotation,audience=0
   let lastFetch=0, eventsReady=false, stopped=false
   const secrets=IS_LOCAL_DEMO?null:eventClock()
   const received=new Set(), unsubscribe=[()=>secrets?.stop(),watchQuiz(q=>{quiz=q})]
@@ -70,6 +70,7 @@ export function tvFeed() {
     ready:()=>Date.now()-started>3500 || ((!secrets||secrets.ready())&&received.has('rotation')&&received.has('player')&&received.has('queue')&&received.has('board')&&
       (!songs.length||received.has('catalog'))&&(IS_LOCAL_DEMO||eventsReady)),
     refresh:highlights,
+    setAudience(count){audience=count},
     quiz:()=>quiz,
     async requestQuiz(action){
       const response=await quizRequest(action,{track:player?.startedAt})
@@ -82,7 +83,7 @@ export function tvFeed() {
     read(now){
       const live=navigator.onLine && received.has('player') && now-player?.lastActive<300000
       const playing=live?currentSong(player,now):null
-      return {live,playing,rotation,board:live&&received.has('board')?board:[],
+      return {live,playing,rotation,audience,board:live&&received.has('board')?board:[],
         songs:live&&received.has('queue')?queue(songs,received.has('catalog')?catalog:null,playing?.id):[],
         award:events.award,mission:events.mission}
     }
