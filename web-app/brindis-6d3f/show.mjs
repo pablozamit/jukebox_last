@@ -121,7 +121,7 @@ function banner(c){
 }
 function nameArt(c){
   c.translate(550,408)
-  const name='ÁLEX',px=395
+  const name='ALEX',px=395
   const gradient=c.createLinearGradient(0,-306,0,14)
   gradient.addColorStop(0,'#fffeeb');gradient.addColorStop(.5,'#fff2ba');gradient.addColorStop(.52,'#ffdc83');gradient.addColorStop(1,'#ffb341')
   c.scale(1.13,1)
@@ -160,9 +160,9 @@ function cake(c){
   }
   for(let i=0;i<4;i++){
     const x=(i-1.5)*122
-    label(c,'ÁLEX'[i],x,-62,168,ink,ink,18)
-    label(c,'ÁLEX'[i],x,-69,168,i%2?gold:teal,cream,7)
-    c.fillStyle=ink;c.fillRect(x-3,i===0?-243:-206,6,20)
+    label(c,'ALEX'[i],x,-62,168,ink,ink,18)
+    label(c,'ALEX'[i],x,-69,168,i%2?gold:teal,cream,7)
+    c.fillStyle=ink;c.fillRect(x-3,-206,6,20)
   }
 }
 function candles(c,t,glow){
@@ -170,7 +170,7 @@ function candles(c,t,glow){
   for(let i=0;i<4;i++){
     const x=800+(i-1.5)*122,wind=Math.sin(t*7+i)
     const s=vanish*(.93+.09*wind)
-    if(s>0)move(c,x,i===0?304:340,.13*wind+.9*(1-vanish),s,()=>{
+    if(s>0)move(c,x,340,.13*wind+.9*(1-vanish),s,()=>{
       c.drawImage(glow,-78,-88,156,156)
       path(c,'M0 -52 C-9 -32 -36 -6 0 2 C32 -2 9 -34 0 -52',gold)
       oval(c,0,-13,7,14,'#fffde0')
@@ -178,7 +178,7 @@ function candles(c,t,glow){
     else if(t<19.2){
       const u=t-18.28
       c.save();c.globalAlpha=.52*(1-u)
-      oval(c,x+u*wind*18,(i===0?304:340)-u*90,4+10*u,8+14*u,cream)
+      oval(c,x+u*wind*18,(340)-u*90,4+10*u,8+14*u,cream)
       c.restore()
     }
   }
@@ -377,8 +377,8 @@ export async function makeShow(canvas){
     }
   }
   return seconds=>{
-    if(seconds<7.7){flight(ctx,seconds);return}
-    const elapsed=seconds-7.7
+    if(seconds<15){flight(ctx,seconds*.51);return}
+    const elapsed=2.32+(seconds-15)*1.48
     party(elapsed)
     if(elapsed<.82){
       ctx.save()

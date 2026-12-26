@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {duration, route} from '../brindis-6d3f/show.mjs'
 
 test('One Saturday slot for the TV after both game events. No changes to the game clock.',()=>{
-  const at=Date.parse('2026-12-26T22:59:00Z')
+  const at=Date.parse('2026-12-26T22:59:45Z')
   const agent='Python-urllib/3.12'
   const testAt=(time,ua)=>slot.tvSlot(time,1798321888220,1798318860000,ua)
   assert.equal(testAt(at-24000,agent),at)

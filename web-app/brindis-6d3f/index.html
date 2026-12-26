@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#170f20">
-  <title>¡Feliz cumpleaños, Álex! · La Catrina</title>
+  <title>¡Feliz cumpleaños, Alex! · La Catrina</title>
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#170f20;display:grid;place-items:center;min-height:100dvh}
@@ -15,7 +15,7 @@
   </style>
 </head>
 <body>
-  <button type="button" aria-label="Happy birthday, Álex! We all love you! · Repetir animación">
+  <button type="button" aria-label="Happy birthday, Alex! We all love you! · Repetir animación">
     <canvas width="1280" height="720"></canvas>
   </button>
   <script type="module">
@@ -24,7 +24,7 @@
     let frame
     function replay(){
       cancelAnimationFrame(frame)
-      const start=performance.now()
+      const start=performance.now()-Math.max(0,Math.min(8000,Date.now()-at))
       function render(){
         const t=(performance.now()-start)/1000
         draw(Math.min(t,duration))

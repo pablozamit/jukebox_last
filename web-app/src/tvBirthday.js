@@ -1,5 +1,5 @@
 // Only called for the viewer's 25-second scheduled slot, never for game replays.
-const at=Date.parse('2026-12-26T23:59:00+01:00')
+const at=Date.parse('2026-12-26T23:59:45+01:00')
 export async function birthdayWindow(){
   let now=Date.now()
   try{
@@ -8,7 +8,7 @@ export async function birthdayWindow(){
     const clock=await response.json()
     if(Number.isFinite(clock.now))now=clock.now
   }catch{ /* Local Madrid time is the fallback during a brief network delay. */ }
-  return now>=at-60000&&now<at+45000
+  return now>=at-35000&&now<at+45000
 }
 
 export async function mountBirthday(root,host){
@@ -17,7 +17,7 @@ export async function mountBirthday(root,host){
   canvas.width=1280
   canvas.height=720
   canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#130b1b;cursor:none'
-  canvas.setAttribute('aria-label','Happy birthday, Álex! We all love you!')
+  canvas.setAttribute('aria-label','Happy birthday, Alex! We all love you!')
   root.replaceChildren(canvas)
   const draw=await makeShow(canvas)
   draw(0)
@@ -25,7 +25,7 @@ export async function mountBirthday(root,host){
   host.addEventListener('message',e=>{
     if(e.data!=='start'||!ready||begun||stopped)return
     begun=true
-    const start=performance.now()
+    const start=performance.now()-Math.max(0,Math.min(8000,Date.now()-at))
     let last=-100,lastPing=-500
     host.postMessage('program:birthday:'+duration)
     function frame(){
