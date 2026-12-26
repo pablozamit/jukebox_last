@@ -85,10 +85,12 @@ export async function startTV() {
   const host = ['es','en'].includes(mode) && window.chrome?.webview
   const params=new URLSearchParams(location.search)
   const controller=host&&params.get('bridge')==='3'
-  if(controller&&params.get('cue')==='flame'){
+  const birthdayReplay=controller&&params.get('cue')==='cemetery'&&
+    Date.now()>=Date.parse('2026-12-27T00:10:00+01:00')&&Date.now()<Date.parse('2026-12-27T00:16:00+01:00')
+  if(birthdayReplay||controller&&params.get('cue')==='flame'){
     const {birthdayWindow,mountBirthday}=await import('./tvBirthday.js')
-    if(await birthdayWindow()){
-      const stage=await mountBirthday(root,host)
+    if(birthdayReplay||await birthdayWindow()){
+      const stage=await mountBirthday(root,host,birthdayReplay)
       let stop
       onAuthStateChanged(auth,user=>{
         stop?.()

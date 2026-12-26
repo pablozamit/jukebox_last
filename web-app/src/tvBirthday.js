@@ -11,7 +11,7 @@ export async function birthdayWindow(){
   return now>=at-35000&&now<at+45000
 }
 
-export async function mountBirthday(root,host){
+export async function mountBirthday(root,host,replay=false){
   const {makeShow,duration}=await import('../brindis-6d3f/show.mjs')
   const canvas=document.createElement('canvas')
   canvas.width=1280
@@ -25,7 +25,7 @@ export async function mountBirthday(root,host){
   host.addEventListener('message',e=>{
     if(e.data!=='start'||!ready||begun||stopped)return
     begun=true
-    const start=performance.now()-Math.max(0,Math.min(8000,Date.now()-at))
+    const start=performance.now()-(replay?0:Math.max(0,Math.min(8000,Date.now()-at)))
     let last=-100,lastPing=-500
     host.postMessage('program:birthday:'+duration)
     function frame(){
