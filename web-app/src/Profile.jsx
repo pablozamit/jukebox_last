@@ -5,13 +5,7 @@ import { db, SOCIAL_MAP_ENABLED } from './firebase';
 import { useTheme } from './ThemeContext';
 import { CornerFlourish } from './Ornaments';
 
-const LEVELS = [
-  { min: 0, max: 99, icon: '🎵' },
-  { min: 100, max: 499, icon: '🎶' },
-  { min: 500, max: 1999, icon: '🎧' },
-  { min: 2000, max: 4999, icon: '🌀' },
-  { min: 5000, max: Infinity, icon: '👑' },
-];
+import { LEVELS, getLevelName } from './djLevels.mjs';
 
 const ACHIEVEMENT_ICONS = {
   first_vote: '🎵', protagonist: '🌟', hitmaker: '🔥', influencer: '📣',
@@ -20,14 +14,6 @@ const ACHIEVEMENT_ICONS = {
 
 const EXCHANGE_COST = 50;
 
-function getLevelName(min, t) {
-  if (min >= 5000) return t.levelLeyenda;
-  if (min >= 2000) return t.levelMaestro;
-  if (min >= 500) return t.levelPro;
-  if (min >= 100) return t.levelAficionado;
-  return t.levelNovato;
-}
-
 function formatSocialDate(value, language) {
   if (!value) return '';
   const date = typeof value?.toDate === 'function' ? value.toDate() : new Date(value);
@@ -35,7 +21,7 @@ function formatSocialDate(value, language) {
   return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
-export default function Profile({ userData, userId, t, onClose, onLogout, activeQueue, onOpenMap }) {
+export default function Profile({ userData, userId, t, onClose, onLogout, activeQueue, onSummary, lang }) {
   const { theme } = useTheme();
   const isCatrina = theme === 'catrina';
   const [historyFilter, setHistoryFilter] = useState('all');
@@ -173,7 +159,7 @@ export default function Profile({ userData, userId, t, onClose, onLogout, active
         </button>
       </header>
       <main className="profile-main flex-1 overflow-y-auto p-6 space-y-8">
-        {SOCIAL_MAP_ENABLED && <button type="button" onClick={onOpenMap} className="profile-map-entry">✦ <span>{t.profileMapEntry}</span> <span aria-hidden="true">→</span></button>}
+        <button className="w-full p-3 rounded-xl border border-amber-200/30 text-amber-100 font-bold" onClick={onSummary}>{lang==='en'?'My night':'Mi noche'} →</button>
         <div className="profile-hero relative overflow-hidden border rounded-2xl p-6 text-center space-y-4">
           {isCatrina && <>
             <CornerFlourish position="tl" size={34} />

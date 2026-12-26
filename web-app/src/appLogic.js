@@ -34,10 +34,13 @@ export function timestampMillis(value) {
 }
 // Bonuses have historically been persistent extra concurrent slots. Keep the
 // calculation identical in the display and the transaction's fresh profile.
-export function tokenLimits(user = {}) {
+export function tokenLimits(user = {}, now = Date.now()) {
   const bonus = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   return {
     proposals: (user.isRegistered ? REGISTERED_MAX_PROPOSALS : GUEST_MAX_PROPOSALS) + bonus(user.freeProposals),
-    votes: (user.isRegistered ? REGISTERED_MAX_VOTES : GUEST_MAX_VOTES) + bonus(user.freeVotes),
+    votes: (user.isRegistered ? REGISTERED_MAX_VOTES : GUEST_MAX_VOTES) + bonus(user.freeVotes)
+      + (user.nightRun?.expires > now ? bonus(user.nightRun.bonus) : 0)
+      + (user.poolRewardUntil > now ? 2 : 0)
+      + (user.quizReward?.until > now ? bonus(user.quizReward.bonus) : 0),
   };
 }

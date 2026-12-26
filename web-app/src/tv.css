@@ -1,0 +1,66 @@
+/* Barlow Condensed, SIL Open Font License, /type/barlow-OFL.txt */
+@font-face {
+  font-family:"Barlow Condensed";
+  font-style:normal;
+  font-weight:800;
+  font-display:swap;
+  src:url('/type/barlow-condensed-800.woff2') format('woff2');
+}
+.cast {
+  --ivory:#fff6e6;
+  --gold:#ffd08c;
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;
+  color:var(--ivory);background:radial-gradient(ellipse at 30% 42%,#59292b,#140d16 85%);
+  font-family:Inter,"Segoe UI",sans-serif;
+  text-align:left;line-height:1.1;cursor:none;
+}
+.cast-stage,.cast::after,.cast-stage canvas {position:absolute;inset:0;width:100%;height:100%}
+.cast-stage {z-index:-2}
+.cast-stage canvas {animation:castReveal .75s both}
+.cast-stage.lost ~ .cast-air {display:none}
+.cast::after {
+  content:"";z-index:-1;
+  background:linear-gradient(180deg,#0c0710dd,transparent 24%,transparent 54%,#0b070eb0 78%,#09060cf7),
+    radial-gradient(ellipse at 47% 47%,transparent 52%,#09050c6b);
+}
+.cast header,.cast-air,.cast-channel {display:flex;align-items:center;text-transform:uppercase}
+.cast header,.cast-air {position:absolute;top:5.2%;height:6vh}
+.cast header {
+  left:4.4%;gap:1.1vh;letter-spacing:.065em;
+  font:900 3.65vh "Playfair Display",Georgia,serif;text-shadow:0 .2vh 1vh #08030a;
+}
+.cast header img {height:100%;width:auto}
+.cast-air {right:4.65%;gap:1.3vh;font-size:2.05vh;font-weight:700;letter-spacing:.14em;text-shadow:0 .2vh 1vh #08030a}
+.cast-air[hidden]{display:none}
+.cast-air::before {
+  content:"";width:1.46vh;height:1.46vh;border-radius:50%;
+  background:#ff434d;box-shadow:0 0 1.4vh #ff2339;
+  animation:castPulse 1.8s ease-in-out infinite alternate;
+}
+.cast section {position:absolute;bottom:6.4%;left:4.7%;text-shadow:0 .25vh 1.1vh #08030aaa}
+.cast-channel {font-size:2.08vh;font-weight:700;letter-spacing:.28em;color:var(--gold);height:3vh}
+.cast-channel i {width:.38vh;margin-right:.37vh;height:48%;background:currentColor;border-radius:1vh}
+.cast-channel i:nth-child(2) {height:85%}
+.cast-channel i:nth-child(3) {height:65%}
+.cast-channel i:nth-child(4) {height:100%}
+.cast-channel i:last-child {margin-right:1.7vh}
+.cast h1 {margin:.55vh 0 1.5vh;font:800 min(9.4vh,7.5vw)/1.02 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.002em;color:var(--ivory)}
+.cast p {font-size:min(3.2vh,2.7vw);font-weight:500;line-height:1.3;letter-spacing:-.01em;margin:0}
+.cast-link {
+  position:absolute;bottom:6.5%;right:4.65%;display:grid;justify-items:center;gap:1.35vh;
+  font-weight:700;font-size:min(2.42vh,2.06vw);letter-spacing:.015em;text-shadow:0 .2vh 1vh black;
+}
+.cast-link img {width:min(28.6vh,22vw);aspect-ratio:1;border-radius:1.45vh;box-shadow:0 .45vh 3vh #0a050a99}
+@keyframes castReveal {from{opacity:0}to{opacity:1}}
+@keyframes castPulse {to{box-shadow:0 0 2vh #ff3b4cbd,0 0 0 .58vh #ff22291c}}
+@media (orientation:portrait){
+  .cast header {font-size:5.2vw;height:8vw}
+  .cast-air {font-size:3vw;height:8vw}
+  .cast section {bottom:29%;left:6%;right:6%;text-align:center}
+  .cast-channel {justify-content:center;font-size:3vw}
+  .cast h1 {font-size:10vw}
+  .cast p {font-size:3.85vw}
+  .cast-link {inset:auto 0 4%;font-size:3.5vw}
+  .cast-link img {width:min(31vw,17vh)}
+  .cast::after {background:linear-gradient(#0b070ec2,transparent 18%,transparent 37%,#09060cdd 65%,#09060cf7)}
+}

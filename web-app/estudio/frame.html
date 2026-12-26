@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Catrina · Recorrido 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#100e10;color:#fff4db;font:14px 'Segoe UI',sans-serif;user-select:none;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+main,.veil{position:fixed;inset:0}.veil{pointer-events:none;background:radial-gradient(ellipse at center,transparent 39%,#12061322 77%,#07050c69),linear-gradient(#05070d80,transparent 17%,transparent 79%,#05060c82)}
+header,nav,footer,.mark,.tools{display:flex;align-items:center}
+header{position:fixed;top:max(20px,env(safe-area-inset-top));left:3%;right:3%;justify-content:space-between;pointer-events:none;text-shadow:0 2px 6px black}
+.mark{gap:12px}.mark svg{width:37px;color:#ffce85}
+b{font:600 19px Georgia;letter-spacing:.13em}small{display:block;font:600 9px 'Segoe UI',sans-serif;letter-spacing:.32em;color:#ffda9d;margin-top:3px}
+button,nav,#help{background:#121116d9;backdrop-filter:blur(16px);border:1px solid #fff3da35;border-radius:28px;box-shadow:0 4px 18px #0003}
+button{color:#fff4de;font:600 13px 'Segoe UI',sans-serif;cursor:pointer;pointer-events:auto}
+.tools{gap:9px}.tools button{width:42px;height:42px;display:grid;place-items:center}
+.tools svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+button:hover{background:#564739}
+footer{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));width:100%;justify-content:center;flex-direction:column;gap:12px;pointer-events:none}
+nav{padding:5px;max-width:96%;pointer-events:auto}
+nav button{padding:11px 20px;box-shadow:none;background:none;border:0;backdrop-filter:none}
+nav button[aria-pressed=true]{background:#ffd293;color:#291910}
+#tip{font-size:13px;font-weight:500;letter-spacing:.015em;text-shadow:0 1px 5px #000,0 1px 10px #000;transition:opacity .5s}
+#help{position:fixed;top:82px;right:3%;width:min(310px,94%);padding:19px 24px;line-height:1.6;border-radius:16px}
+@media(max-width:600px){nav button{font-size:clamp(10px,3vw,12px);padding:11px 5px}b{font-size:15px}.mark{gap:7px}.mark svg{width:30px}#tip{font-size:11px}.tools button{width:37px;height:37px}small{font-size:8px}}
+@media(max-height:500px){header{top:12px}footer{bottom:12px}#tip{display:none}}
+/* Prices are printed on the tables. Repeat them at reading size on approach. */
+#table-price:not([hidden]){
+  position:fixed;top:max(82px,calc(env(safe-area-inset-top) + 72px));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;width:min(395px,calc(100vw - 24px));padding:10px 10px 10px 15px;
+  background:linear-gradient(105deg,#201714f5,#131519f5);border:1px solid #ffc87870;
+  border-radius:17px;box-shadow:0 6px 20px #0005;text-align:left;pointer-events:none
+}
+#table-price>div{flex:1}
+#table-price strong{color:#ffda98;font-size:16px;line-height:1.26}
+#table-price span{display:block;color:#f6e8d6;font-size:13px;line-height:1.33;margin-top:3px}
+#table-price button{border:1px solid #89eed272;color:#b5fbe4;min-height:44px;background:#1a302f;padding:0 12px;border-radius:12px}
+#table-price button::after{content:' ›';font-size:17px}
+@media(orientation:landscape) and (max-height:550px){
+  #table-price:not([hidden]){top:68px;width:min(370px,60vw);padding:5px 8px}
+  #table-price span{font-size:12px}
+}
+body:has(.meet-note:not([hidden]),#help:not([hidden])) #front-view{display:none}
+#front-view{position:fixed;top:max(85px,calc(env(safe-area-inset-top) + 71px));right:14px;min-height:42px;padding:8px 15px;color:#ffda98;border-color:#ffc87870}
+body:has(#table-price:not([hidden]),#help:not([hidden])) #front-view{display:none}
+</style></head>
+<body>
+<main id="stage"></main><div class="veil"></div>
+<header><div class="mark">
+<svg viewBox="0 0 42 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 5C11 1 1 13 3 24q0 7 9 10l1 7q8 6 16 0l1-7q9-3 9-10C41 13 31 1 21 5ZM13 36q8 4 16 0M17 38v5m4-5v6m4-6v5"/><g fill="currentColor"><path d="m21 9 2 4-2 4-2-4zm0 18-2 5 2-1 2 1z"/><circle cx="13" cy="23" r="4"/><circle cx="29" cy="23" r="4"/></g><path d="M7 21q4-9 10-3m8 0q6-6 10 3M9 29l5 2m14 0 5-2"/></svg>
+<div><b>LA CATRINA</b><small>RECORRIDO 3D</small></div></div>
+<div class="tools"><button id="info" aria-label="Cómo moverse" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 10h2v7m-2 0h4m-2-11v.5"/></svg></button><button id="fs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<div id="help" hidden>
+  <strong>Cómo recorrer el bar</strong>
+  <p>Toca el suelo para caminar hasta ese punto. Desliza para girar la cámara. Mueve el joystick para tomar el control y suéltalo para parar.</p>
+  <p>Toca una zona para ir andando o pulsa Jukebox para buscar música desde cualquier sitio. Toca la máquina, la tele o un DJ para interactuar.</p>
+  <p>En «Gente» puedes ver quién está, elegir tu zona y gestionar invitaciones.</p>
+  <p>Toca tu personaje para cambiar de ropa o ver tus parches de DJ. Toca el mural para consultar las estadísticas.</p>
+  <p>Toca a la camarera en «Barra» para ver la carta, el cartel de la bola 8 en «Billar» para leer las reglas y la puerta en «Entrada» para salir.</p>
+  <p class="keys">W A S D para caminar, flechas para girar y E para interactuar.</p>
+  <a href="/clasica" target="_top">Abrir la jukebox clásica →</a><br>
+  <a href="/cadis.html" rel="noopener" target="_blank" style="font-size:11px">© Ajuntament de València · CC BY 4.0</a>
+</div>
+<footer><span id="tip">Toca para caminar · Desliza para mirar</span><nav aria-label="Ir a una zona"><button>Entrada</button><button>Billar</button><button>Mesas</button><button>Barra</button><button>Mural</button><button>Baño</button></nav></footer>
+<div id="controls">
+  <button type="button" id="pad" aria-label="Joystick de movimiento" aria-describedby="tip">
+    <svg viewBox="0 0 96 96" aria-hidden="true"><path d="M43 13l5-4 5 4M83 43l4 5-4 5M43 83l5 4 5-4M13 43l-4 5 4 5"/></svg>
+    <i></i>
+  </button>
+  <button type="button" id="front-view" hidden></button>
+  <button type="button" id="interact" hidden></button>
+</div>
+<noscript>Activa JavaScript para visitar el bar.</noscript>
+<!-- bundle -->
+</body></html>

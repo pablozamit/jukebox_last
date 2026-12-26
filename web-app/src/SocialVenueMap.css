@@ -1,0 +1,43 @@
+.social-venue-map { position: relative; width: 100%; height: 100%; min-height: 340px; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #28231d 0%, #171410 78%); touch-action: none; }
+.social-venue-viewport { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.social-venue-viewport:active { cursor: grabbing; }
+.social-venue-drawing { display: block; width: 100%; height: 100%; }
+.social-venue-wall-detail { fill: none; stroke: rgba(224, 192, 132, .14); stroke-width: 1; }
+.social-venue-partition { fill: #30271f; stroke: #bda06a; stroke-width: 2; }
+.social-venue-door { fill: none; stroke: #dec48f; stroke-width: 1.6; }
+.social-venue-toilet path { fill: #d3c8ae; stroke: #786b52; stroke-width: 1; }
+.social-venue-bar { fill: #73502d; stroke: #d5b16b; stroke-width: 2; }
+.social-venue-bar-detail { fill: none; stroke: #271f17; stroke-width: 2; }
+.social-venue-route { fill: none; stroke: rgba(235, 205, 147, .72); stroke-width: 1.8; stroke-dasharray: 4 4; }
+.social-venue-route-arrow { fill: none; stroke: rgba(235, 205, 147, .72); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.social-venue-table rect { fill: #62472d; stroke: #caa568; stroke-width: 1.5; }
+.social-venue-table path { fill: none; stroke: rgba(226, 195, 139, .68); stroke-width: 1.4; }
+.social-venue-pool rect:first-child { fill: #59442e; stroke: #dfc181; stroke-width: 2.5; }
+.social-venue-pool rect:nth-child(2) { fill: url(#venue-felt); stroke: #b69a62; stroke-width: 1; }
+.social-venue-pool circle { fill: #16130f; }
+.social-venue-pool circle:last-child { fill: #ede3cb; }
+.social-venue-foosball rect { fill: #553b28; stroke: #d2ad69; stroke-width: 2; }
+.social-venue-foosball path { fill: none; stroke: #dfca96; stroke-width: 1.5; }
+.social-venue-foosball circle { fill: #e6d191; }
+.social-venue-zone-hit { fill: transparent; cursor: pointer; }
+.social-venue-zone-hit:focus { outline: none; stroke: #f0d48e; stroke-width: 2; }
+.social-venue-person { overflow: visible; pointer-events: none; }
+.social-venue-person button { display: grid; width: 32px; height: 38px; place-items: center; padding: 1px; border: 1px solid rgba(238, 204, 139, .8); border-radius: 50% 50% 44% 44%; background: #211b14; box-shadow: 0 2px 9px #0009; pointer-events: auto; cursor: pointer; }
+.social-venue-person button:focus-visible { outline: 2px solid #f4d893; outline-offset: 2px; }
+.social-venue-controls { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 6px; }
+.social-venue-controls button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(221, 185, 116, .42); border-radius: 10px; background: rgba(22, 18, 14, .92); color: #ead29a; box-shadow: 0 3px 12px #0006; cursor: pointer; }
+.social-venue-controls button:hover { background: #3a2c1e; }
+.social-venue-controls button:focus-visible { outline: 2px solid #f4d893; outline-offset: 2px; }
+.social-venue-preview { display: block; width: 100%; height: clamp(108px, 19vw, 148px); overflow: hidden; border: 1px solid rgba(200, 162, 88, .2); background: linear-gradient(135deg, rgba(8,7,6,.42), rgba(200,162,88,.035)); }
+.social-venue-preview .social-venue-drawing { width: auto; height: 100%; margin: 0 auto; }
+@media (max-width: 640px) {
+  .social-venue-preview { height: clamp(102px, 31vw, 132px); }
+  .social-venue-map { min-height: 320px; }
+}
+
+@media (max-width: 640px) {
+  .social-panel.is-expanded .social-map-content:has(.social-venue-map) {
+    flex: 0 0 clamp(360px, 60dvh, 590px);
+  }
+  .social-venue-controls button { width: 44px; height: 44px; }
+}

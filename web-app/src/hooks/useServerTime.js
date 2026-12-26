@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, db } from '../firebase';
 
 export function useServerTime() {
   const serverTimeOffsetRef = useRef(0); // offset cliente→Firestore para getServerTime()
@@ -24,7 +25,10 @@ export function useServerTime() {
         serverTimeOffsetRef.current = 0;
       }
     };
-    fetchServerTimeOffset();
+    // The clock write requires a signed-in user, including anonymous guests.
+    return onAuthStateChanged(auth, user => {
+      if (user) fetchServerTimeOffset();
+    });
   }, []);
 
   // Helper function to get adjusted server time
@@ -32,8 +36,12 @@ export function useServerTime() {
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(getServerTime()), 10000);
-    return () => clearInterval(timer);
+    const resume=()=>setCurrentTime(getServerTime())
+    document.addEventListener('visibilitychange',resume)
+    window.addEventListener('pageshow',resume)
+    return () => {clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',resume)};
   }, [getServerTime]);
 
   return { getServerTime, currentTime };
 }
+

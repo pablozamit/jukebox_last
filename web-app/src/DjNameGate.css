@@ -1,0 +1,26 @@
+.dj-entry {
+  color-scheme:dark; box-sizing:border-box; position:fixed; inset:0; margin:auto;
+  color:#fff5e3; background:radial-gradient(ellipse at 10% 0%,#42252a,transparent 58%),#161117;
+  border:1px solid #ffc77866; border-radius:24px; width:min(390px,calc(100vw - 28px));
+  max-height:calc(100dvh - 28px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  padding:clamp(18px,5.5vw,26px); box-shadow:0 12px 64px #070506b3; overflow:auto;
+  font:500 15px/1.45 'Segoe UI',sans-serif; overscroll-behavior:contain;
+}
+.dj-entry::backdrop{background:#0b080bd6;backdrop-filter:blur(5px)}
+.dj-entry .entry-brand{display:flex;align-items:center;gap:9px;color:#ffdb97;font:700 15px Georgia,serif;text-transform:uppercase;letter-spacing:.08em}
+.entry-brand img{width:26px}
+.dj-entry button{cursor:pointer;min-height:44px}
+.entry-brand button{margin-left:auto;color:#b1fae8;font:600 14px 'Segoe UI',sans-serif}
+.dj-entry h2{color:#fff3dc;font:700 clamp(23px,6.45vw,27px)/1.2 Georgia,serif;margin:16px 0 10px}
+.dj-entry p{margin:0 0 18px;color:#e1cfc7}
+.dj-entry label{font-weight:600;color:#ffdb97}
+.dj-entry input{display:block;width:100%;margin:6px 0;padding:13px;border-radius:13px;background:#100d12;border:1px solid #ffdc945e;color:white;font:500 18px/1.25 'Segoe UI',sans-serif;user-select:text}
+.dj-entry :is(button,input):focus-visible{outline:2px solid #90f4df;outline-offset:2px}
+.dj-entry h2:focus{outline:0}
+.dj-entry .entry-brand button{padding:0 6px}
+.dj-entry small{color:#ffb39e;display:block}
+.dj-entry .entry-go{width:100%;border-radius:14px;background:#93f5dc;color:#0c2821;font-size:17px;font-weight:700;min-height:50px;margin-top:12px}
+.dj-entry button:disabled{opacity:.55;cursor:default}
+.dj-entry span{display:block;text-align:center;color:#e0cdc2;font-size:13px;margin:6px 0 10px}
+.dj-entry .entry-login{width:100%;color:#ffda98;border-top:1px solid #ffda982b;padding-top:10px;font-size:14px}
+@media(max-height:460px){.dj-entry h2{margin-top:4px}.dj-entry p{margin-bottom:6px}.dj-entry .entry-brand{display:none}}

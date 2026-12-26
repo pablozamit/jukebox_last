@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { collection, query, orderBy, onSnapshot, doc, updateDoc, setDoc, deleteDoc, getDocs, getDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, doc, runTransaction, setDoc, deleteDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { Flame, Play, SkipForward, EyeOff, Eye, ArrowLeft, Trash2, Search, X, ArrowUp, Disc3, Music2, LogOut } from 'lucide-react';
 import { db, auth } from './firebase';
 import { translations } from './translations';
 import { useToast } from './Toast';
+import { suggestionRow } from './suggestions.mjs';
+import {applyPolicy} from './catalogPolicy.mjs'
+import TvFrequency from './TvFrequency.jsx';
 
 export default function AdminPage() {
   const [email, setEmail] = useState('');
@@ -14,6 +17,8 @@ export default function AdminPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const [loginError, setLoginError] = useState('');
   const [catalog, setCatalog] = useState([]);
+  const [policy,setPolicy]=useState(null)
+  const [busy,setBusy]=useState('')
   const [activeQueue, setActiveQueue] = useState({});
   const [nowPlaying, setNowPlaying] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
@@ -39,7 +44,7 @@ export default function AdminPage() {
   // Auth state listener — verifica autenticación y permisos de admin
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
+      if (firebaseUser && !firebaseUser.isAnonymous) {
         setUser(firebaseUser);
         try {
           const adminDoc = await getDoc(doc(db, 'admins', firebaseUser.uid));
@@ -64,6 +69,7 @@ export default function AdminPage() {
       if (docSnap.exists()) setNowPlaying(docSnap.data());
     });
 
+    const unsubPolicy=onSnapshot(doc(db,'catalog','policy'),s=>setPolicy(s.data()||null))
     const catalogRef = doc(db, 'catalog', 'full_list');
     const unsubCatalog = onSnapshot(catalogRef, (docSnap) => {
       if (docSnap.exists()) setCatalog(docSnap.data().songs || []);
@@ -81,16 +87,13 @@ export default function AdminPage() {
     const suggestionsRef = collection(db, 'suggestions');
     const qSuggestions = query(suggestionsRef, orderBy('timestamp', 'desc'));
     const unsubSuggestions = onSnapshot(qSuggestions, (snapshot) => {
-      const sugList = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
+      const sugList = snapshot.docs.map(doc => suggestionRow(doc.id, doc.data()));
       setSuggestions(sugList);
     });
 
     return () => {
       unsubState();
-      unsubCatalog();
+      unsubCatalog(); unsubPolicy();
       unsubSongs();
       unsubSuggestions();
     };
@@ -137,57 +140,42 @@ export default function AdminPage() {
     }
   };
 
-  // Función para devolver tokens a los usuarios si el admin borra una canción manualmente
-  const refundTokensForSong = async (songId) => {
-    try {
-      const usersRef = collection(db, 'users');
-      const snap = await getDocs(usersRef);
-      snap.forEach(async (uDoc) => {
-        const d = uDoc.data();
-        if ((d.proposals && d.proposals.includes(songId)) || (d.votes && d.votes.includes(songId))) {
-          const newProposals = (d.proposals || []).filter(id => id !== songId);
-          const newVotes = (d.votes || []).filter(id => id !== songId);
-          await updateDoc(doc(db, 'users', uDoc.id), {
-            proposals: newProposals,
-            votes: newVotes
-          });
-        }
-      });
-    } catch (error) {
-      console.error("Error al devolver tokens:", error);
-    }
-  };
-
-  const updateVotes = async (song, numVotes) => {
-    try {
-      const songRef = doc(db, 'songs', song.id);
-      if (numVotes <= 0) {
-        // Borramos la canción y devolvemos los tokens a los clientes
-        await deleteDoc(songRef);
-        await refundTokensForSong(song.id);
-      } else {
-        await setDoc(songRef, {
-          title: song.title,
-          votes: numVotes,
-          firstVotedAt: song.firstVotedAt || serverTimestamp()
-        }, { merge: true });
-      }
-    } catch (error) {
-      toast("Error al actualizar votos: " + error.message, 'error');
-    }
-  };
-
-  const toggleAvailability = async (songId) => {
-    try {
-      const catalogRef = doc(db, 'catalog', 'full_list');
-      const updatedCatalog = catalog.map(s =>
-        s.id === songId ? { ...s, available: !s.available } : s
-      );
-      await updateDoc(catalogRef, { songs: updatedCatalog });
-    } catch (error) {
-      toast("Error al ocultar/mostrar canción: " + error.message, 'error');
-    }
-  };
+  async function moderate(song,operation){
+    if(busy)return
+    const en=lang==='en'
+    if(operation==='block'&&!window.confirm((en?'Block playback and refund queued votes?':'¿Bloquear la reproducción y devolver los votos en cola?')+'\n'+song.title))return
+    if(operation==='remove'&&!window.confirm((en?'Remove from queue and refund votes?':'¿Retirar de la cola y devolver los votos?')+'\n'+song.title))return
+    setBusy(song.id)
+    try{
+      const response=await fetch('/api/night',{method:'POST',headers:{'Content-Type':'application/json',
+        Authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify({
+          action:'moderate',operation,id:song.id,stamp:Math.floor(song.firstVotedAt?.toMillis?.()??0)
+        })})
+      if(!response.ok)throw Error('moderation')
+      const {people,refunded}=await response.json()
+      const message={block:en?'Playback blocked':'Reproducción bloqueada',unblock:en?'Unblocked':'Desbloqueada',
+        hide:en?'Hidden from search':'Oculta en búsquedas',show:en?'Visible again':'Visible en búsquedas',
+        remove:en?'Removed from queue':'Retirada de la cola'}[operation]
+      toast(message+(['block','remove'].includes(operation)?' · '+refunded+(en?' credits returned to ':' créditos devueltos a ')+people+' DJs':''),'success')
+    }catch{
+      toast(en?'Could not confirm. Check the queue before retrying.':'Sin confirmar. Revisa la cola antes de reintentar.','error')
+    }finally{setBusy('')}
+  }
+  async function updateVotes(song,numVotes){
+    if(numVotes<=0){if(song.votes>0)await moderate(song,'remove');return}
+    const delta=numVotes-song.votes
+    try{
+      await runTransaction(db,async tx=>{
+        const ref=doc(db,'songs',song.id)
+        const snap=await tx.get(ref)
+        const restrictions=(await tx.get(doc(db,'catalog','policy'))).data()
+        if(restrictions?.blocked.includes(song.id))throw Error('blocked')
+        const before=snap.data()?.votes||0
+        if(before!==song.votes||before+delta<1)throw Error('changed')
+        tx.set(ref,{title:song.title,votes:before+delta,firstVotedAt:snap.data()?.firstVotedAt||serverTimestamp()},{merge:true})
+      })
+    }catch{toast(lang==='en'?'Check the queue and retry.':'Revisa la cola y vuelve a intentarlo.','error')}
+  }
 
   // B1: el bridge ya no actualiza 'currentTime' cada 5s; el progreso se calcula en
   // local desde 'startedAt' (ms) y un tic re-renderiza la barra cada 10s.
@@ -296,7 +284,7 @@ export default function AdminPage() {
     );
   }
 
-  const mergedSongs = catalog
+  const mergedSongs = applyPolicy(catalog,policy)
     .map(song => ({
       ...song,
       votes: activeQueue[song.id]?.votes || 0,
@@ -376,6 +364,7 @@ export default function AdminPage() {
       </header>
 
       <main className="p-4 max-w-3xl mx-auto space-y-6">
+        <TvFrequency lang={lang} />
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} />
           <input
@@ -524,9 +513,9 @@ export default function AdminPage() {
 
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
                   <div className="flex items-center bg-zinc-950 rounded-lg border border-zinc-800 overflow-hidden mr-2">
-                    <button onClick={() => updateVotes(song, song.votes - 1)} className="px-3 py-2 hover:bg-zinc-800 text-brand-neon-purple transition-colors">-</button>
+                    <button disabled={!song.votes||!!busy} onClick={() => updateVotes(song, song.votes - 1)} className="px-3 py-2 hover:bg-zinc-800 text-brand-neon-purple transition-colors">-</button>
                     <span className="px-3 py-2 font-bold min-w-[2.5rem] text-center text-sm">{song.votes}</span>
-                    <button onClick={() => updateVotes(song, song.votes + 1)} className="px-3 py-2 hover:bg-zinc-800 text-brand-neon-green transition-colors">+</button>
+                    <button disabled={song.blocked||!!busy} onClick={() => updateVotes(song, song.votes + 1)} className="px-3 py-2 hover:bg-zinc-800 text-brand-neon-green transition-colors">+</button>
                   </div>
 
                   <button
@@ -538,8 +527,14 @@ export default function AdminPage() {
                     <Play size={18} className="translate-x-[1px]" />
                   </button>
 
-                  <button onClick={() => toggleAvailability(song.id)} className={`p-2.5 rounded-lg transition-colors border ${song.available !== false ? 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:bg-zinc-800' : 'bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20'}`} title={song.available !== false ? t.hideSong : t.showSong}>
-                    {song.available !== false ? <Eye size={18} /> : <EyeOff size={18} />}
+                  <button disabled={!!busy||song.blocked} onClick={()=>moderate(song,song.hidden?'show':'hide')}
+                    className="inline-flex items-center gap-2 p-2 text-sm border rounded-lg border-zinc-700 disabled:opacity-50">
+                    {song.hidden?<EyeOff size={17}/>:<Eye size={17}/>}
+                    {song.hidden?(lang==='en'?'Show':'Mostrar'):(lang==='en'?'Hide in search':'Ocultar en búsquedas')}
+                  </button>
+                  <button disabled={!!busy} onClick={()=>moderate(song,song.blocked?'unblock':'block')}
+                    className="p-2 text-sm text-red-300 border rounded-lg border-red-400/30">
+                    {busy===song.id?'…':song.blocked?(lang==='en'?'Unblock':'Desbloquear'):(lang==='en'?'Block playback':'Bloquear reproducción')}
                   </button>
                 </div>
               </div>

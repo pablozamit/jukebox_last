@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { collectionGroup, onSnapshot, query, where, limit } from 'firebase/firestore';
+import { PATCHES } from '../djLevels.mjs';
+import { SOCIAL_CATALOG } from '../../../shared/socialCatalog.mjs';
+import {recentActivity} from '../recentActivity.mjs'
+import { doc, collectionGroup, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import { resolveSongId } from '../appLogic';
 
 export function useNotifications({
+  lang,
   userId,
   userData,
   userProposals,
@@ -23,6 +27,17 @@ export function useNotifications({
   const [showPlayingBanner, setShowPlayingBanner] = useState(false);
   const [playingBannerData, setPlayingBannerData] = useState(null);
   const lastPlayedSongRef = useRef(null);
+  useEffect(()=>{
+    if(!userId)return
+    let previous=null
+    return onSnapshot(doc(db,'leaderboard','noche'),snapshot=>{
+      const scores=snapshot.data()?.points||{}
+      const mine=scores[userId]||0
+      const rank=mine>0?1+Object.values(scores).filter(score=>score>mine).length:null
+      if(rank&&previous&&rank<previous)toast((lang==='en'?'You climbed to DJ #':'Has subido al puesto DJ #')+rank,'success',4200)
+      previous=rank
+    },()=>{})
+  },[userId,lang,toast])
   const playingBannerHideTimerRef = useRef(null);
   const lastVotesOrProposalsRef = useRef(null);
   const lastVoteCountsRef = useRef({});
@@ -110,33 +125,33 @@ export function useNotifications({
     activeQueueRef.current = activeQueue;
   }, [activeQueue]);
 
+  const session=nowPlaying?.sessionStart
   // Listener principal: el evento de voto (que viaja con el nombre del DJ) dispara la notificación
   useEffect(() => {
     if (!userId) return;
-    lastEventTsRef.current = new Date().getTime();
+    setActivityEvents([])
+    if(!session)return
+    lastEventTsRef.current = getServerTime();
     const statsQuery = query(
       collectionGroup(db, 'voteEvents'),
       where('kind', '==', 'vote_event'),
-      limit(30)
+
     );
     const unsubscribe = onSnapshot(statsQuery, (snapshot) => {
       setActivityFeedUnavailable(false);
-      snapshot.docs.forEach((doc) => {
-        const ev = doc.data();
-        if (!ev || !ev.ts || !ev.countedSession) return;
-        const eventKey = `${doc.id}:${ev.ts}`;
+      const activity=recentActivity(snapshot.docs,session)
+      setActivityEvents(activity.map(({event:ev})=>{
+        return {type:ev.type==='proposal'?'proposal':'vote',name:ev.voterName==='ANONYMOUS'?t.anonymous:(ev.voterName||t.anonymous),title:ev.title||ev.songId||'',ts:ev.ts}
+      }))
+      activity.forEach(({event:ev,key:eventKey})=>{
         if (!seenEventsRef.current.has(eventKey)) {
           seenEventsRef.current.add(eventKey);
           // Prevenir crecimiento indefinido: podar a las 50 entradas más recientes
           if (seenEventsRef.current.size > 100) {
             seenEventsRef.current = new Set(Array.from(seenEventsRef.current).slice(-50));
           }
-          setActivityEvents(prev => [
-            { type: ev.type === 'proposal' ? 'proposal' : 'vote', name: ev.voterName === 'ANONYMOUS' ? t.anonymous : (ev.voterName || t.anonymous), title: ev.title || ev.songId || '', ts: ev.ts },
-            ...prev,
-          ].slice(0, 15));
-        }
-        if (!(ev.ts > lastEventTsRef.current)) return;
+        }else return
+        if (ev.userId===userId||!(ev.ts > lastEventTsRef.current)) return;
         if (!userProposalsRef.current.includes(ev.songId)) return;
         const song = activeQueueRef.current[ev.songId];
         const ownVote = ownVoteRef.current;
@@ -153,7 +168,7 @@ export function useNotifications({
       console.info('Activity feed unavailable; queue notifications remain active.', error.code);
     });
     return unsubscribe;
-  }, [userId, t, toast, getServerTime]);
+  }, [userId, session, t, toast, getServerTime]);
 
   // Fallback: si el evento no llegó, la detección por delta en la cola avisa igualmente
   useEffect(() => {
@@ -183,28 +198,37 @@ export function useNotifications({
     const curProposals = userData.proposals || [];
     const curVotes = userData.votes || [];
     const prevState = lastVotesOrProposalsRef.current;
+    const earned=userData.totalPointsEarned||0
+    const nextState={proposals:curProposals,votes:curVotes,earned}
     if (!prevState) {
-      lastVotesOrProposalsRef.current = { proposals: curProposals, votes: curVotes };
+      lastVotesOrProposalsRef.current = nextState;
       return;
     }
     const now = getServerTime();
+    const patch=PATCHES.findLast(p=>earned>=p.min&&prevState.earned<p.min)
+    if(patch)toast((lang==='en'?'New DJ patch · ':'Nuevo parche DJ · ')+t[patch.name],'success',4600)
     const lost = [
       ...prevState.proposals.filter(id => !curProposals.includes(id)),
       ...prevState.votes.filter(id => !curVotes.includes(id)),
     ];
-    lost.forEach((songId) => {
+    new Set(lost).forEach((songId) => {
       const manual = lastManualRemoveRef.current;
       if (manual && manual.songId === songId && (now - manual.at < 3000)) return;
       const title = activeQueue[songId]?.title || catalog.find(s => s.id === songId)?.title || songId;
-      // A token may also return after cleanup; disappearance is not playback evidence.
-      toast(t.notifTokenBack.replace('{title}', title), 'info', 4500);
+      const wasPlayed=userData.lastRequestPlayed?.id===songId&&now-userData.lastRequestPlayed.at<60000
+      if(prevState.proposals.includes(songId)&&!curProposals.includes(songId)&&wasPlayed){
+        toast((lang==='en'?'Your song is playing · ':'Suena tu canción · ')+title+' · +10 '+(lang==='en'?'DJ points':'puntos DJ'),'success',5500)
+        return
+      }
+      const message = prevState.proposals.includes(songId)&&!curProposals.includes(songId) ? t.notifProposalBack : t.notifTokenBack;
+      toast(message.replace('{title}', title), 'success', 4500);
     });
-    lastVotesOrProposalsRef.current = { proposals: curProposals, votes: curVotes };
+    lastVotesOrProposalsRef.current = nextState;
   }, [userData, userId, activeQueue, catalog, t, toast, getServerTime]);
 
   useEffect(() => {
     const cur = userData?.achievements;
-    if (!cur) return;
+    if (!cur) {if(userData)prevAchievementsRef.current=[];return;}
     const achievementTitles = {
       first_vote: t.achievementFirstVote,
       protagonist: t.achievementProtagonist,
@@ -218,7 +242,8 @@ export function useNotifications({
     const prev = prevAchievementsRef.current;
     if (prev !== null) {
       cur.filter(id => !prev.includes(id)).forEach((id) => {
-        const title = achievementTitles[id];
+        const gear=SOCIAL_CATALOG.filter(s=>s.achievement===id).map(s=>s.label[lang]).join(', ')
+        const title = [achievementTitles[id],gear].filter(Boolean).join(' · ');
         if (title) toast(`🏆 ${t.achievementUnlocked}: ${title}`, 'success', 4500);
       });
     }
@@ -234,7 +259,7 @@ export function useNotifications({
     }
     if (nextSongNotifiedRef.current !== top.id) {
       nextSongNotifiedRef.current = top.id;
-      toast(t.notifYourSongNext.replace('{title}', top.title), 'info', 6000);
+      toast(t.notifYourSongNext.replace('{title}', top.title), 'info', 6000, 'next-song');
     }
   }, [queueSongs, userProposals, userId, nowPlaying, t, toast]);
 
@@ -265,3 +290,4 @@ export function useNotifications({
     lastManualRemoveRef,
   };
 }
+

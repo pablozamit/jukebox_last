@@ -1,5 +1,8 @@
 import { CATALOG_BY_ID, DEFAULT_EQUIPPED } from '../../shared/socialCatalog.mjs';
 import './SocialAvatar.css';
+import { Print, Headwear, DressHem } from './LookPrint';
+import { hasSkirt } from './divas';
+import { outfitColors } from './lookArt';
 
 export default function SocialAvatar({ equipped = DEFAULT_EQUIPPED, size = 42, className = '' }) {
   const hair = CATALOG_BY_ID[equipped?.hair] || CATALOG_BY_ID[DEFAULT_EQUIPPED.hair];
@@ -9,13 +12,15 @@ export default function SocialAvatar({ equipped = DEFAULT_EQUIPPED, size = 42, c
   const bottom = CATALOG_BY_ID[equipped?.bottom] || CATALOG_BY_ID[DEFAULT_EQUIPPED.bottom];
   const shoes = CATALOG_BY_ID[equipped?.shoes] || CATALOG_BY_ID[DEFAULT_EQUIPPED.shoes];
   const accessory = CATALOG_BY_ID[equipped?.accessory];
+  const colors = outfitColors(equipped, top, bottom, shoes);
+  if (hasSkirt(top)) colors.bottom = skin.color;
   return (
-    <span className={`social-avatar social-avatar-bottom-${bottom.style} ${className}`} style={{ '--avatar-size': `${size}px`, '--avatar-hair': hair.color, '--avatar-skin': skin.color, '--avatar-top': top.color, '--avatar-bottom': bottom.color, '--avatar-shoes': shoes.color }} aria-hidden="true">
+    <span className={`social-avatar social-avatar-bottom-${bottom.style} ${className}`} style={{ '--avatar-size': `${size}px`, '--avatar-hair': hair.color, '--avatar-skin': skin.color, '--avatar-top': top.color, '--avatar-bottom': colors.bottom, '--avatar-shoes': colors.shoes }} aria-hidden="true">
       <span className={`social-avatar-hair social-avatar-hair-${hair.style}`} />
       <span className={`social-avatar-head social-avatar-face-${face.style}`}><i /><i /><b /></span>
-      {accessory && <span className={`social-avatar-accessory social-avatar-accessory-${accessory.style}`} style={{ '--accessory-color': accessory.color }} />}
-      <span className={`social-avatar-body social-avatar-top-${top.style}`} />
-      {bottom.style === 'skirt' && <span className="social-avatar-skirt" />}
+      {accessory?.catalogVersion === 2 ? <Headwear item={accessory}/> : accessory && <span className={`social-avatar-accessory social-avatar-accessory-${accessory.style}`} style={{ '--accessory-color': accessory.color }} />}
+      <span className={`social-avatar-body social-avatar-top-${top.style}`}>{top.trim && <Print item={top}/>}</span>
+      {hasSkirt(top) ? <DressHem item={top}/> : bottom.style === 'skirt' && <span className="social-avatar-skirt" />}
       <span className={`social-avatar-leg social-avatar-leg-left social-avatar-bottom-${bottom.style}`} />
       <span className={`social-avatar-leg social-avatar-leg-right social-avatar-bottom-${bottom.style}`} />
       <span className="social-avatar-shoe social-avatar-shoe-left" />

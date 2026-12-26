@@ -1,0 +1,36 @@
+/* The original print stays fully visible; the right panel is for distance reading. */
+.cast[data-program="tardeo"] > :is(header,.cast-air,section,.cast-link),
+.cast[data-program="tardeo"]::after {display:none}
+.cast[data-program="tardeo"] .tv-board {
+  inset:0;width:100%;height:100%;display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:100%;
+  gap:0;background:#071e30;color:#fff4db;isolation:isolate;
+}
+.tardeo-poster {width:100%;height:100%;min-height:0;object-fit:contain;background:white}
+.tardeo-copy {
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;overflow:hidden;text-align:center;text-transform:uppercase;
+  font-size:min(1vh,.55vw);line-height:1;
+}
+.tardeo-brand {display:flex;align-items:center;gap:.45em;font:900 4.1em Georgia,serif;letter-spacing:.07em}
+.tardeo-brand img {height:1.55em}
+.tardeo-brand::before,.tardeo-brand::after {content:"";width:2em;height:2px;background:#ffb837}
+.tardeo-offer,.tardeo-price {font:800 13.2em/.98 "Barlow Condensed",Impact,sans-serif}
+.tardeo-offer {margin:1em 0 .4em;white-space:nowrap}
+.tardeo-offer span {color:#ffb837}
+.tardeo-price {display:flex;gap:.37em;align-items:center;font-size:23em;line-height:.83;color:#ffba32}
+.tardeo-price small {font:800 .18em "Segoe UI",sans-serif;letter-spacing:.1em;color:#fff4db}
+.tardeo-hours {margin-top:2.55em;border-top:solid .055em #ffb837;padding-top:.82em;
+  font:700 3.95em "Segoe UI",sans-serif;letter-spacing:.045em}
+@media (orientation:portrait){
+  .cast[data-program="tardeo"] .tv-board {grid-template-columns:100%;grid-template-rows:69% 31%}
+  .tardeo-copy {font-size:min(.48vh,.86vw)}
+  .tardeo-brand {display:none}
+  .tardeo-offer {margin:0 0 .26em}
+  .tardeo-hours {margin-top:1em;padding-top:.6em}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tardeo-offer,.tardeo-price,.tardeo-hours {animation:tardeo-in .48s ease-out backwards}
+  .tardeo-price {animation-delay:.15s}
+  .tardeo-hours {animation-delay:.3s}
+}
+@keyframes tardeo-in {from {opacity:0;transform:translateY(1.7vh)}}

@@ -1,0 +1,66 @@
+.self-portal{color:var(--social-ink);--social-muted:#c6b8a4;--social-gold:#f8cc82}
+.self-shade,body:has(.venue-explore) .stats-shade{
+  position:fixed;inset:0;z-index:150;display:grid;place-items:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px var(--bar-space,72px);background:#060509aa
+}
+.self-menu,body:has(.venue-explore) .venue-stats{
+  position:relative;inset:auto;min-width:0;width:min(100%,360px);max-height:calc(100dvh - var(--bar-space,72px) - 32px);
+  padding:15px 18px 12px;border:1px solid #e8b46766;border-radius:22px;
+  background:linear-gradient(150deg,#261d18,#151215 58%);box-shadow:0 20px 60px #0009;
+  overflow:auto;overscroll-behavior:contain
+}
+.self-menu button,.self-menu header,.self-level,.self-menu small,.self-portal .self-account{display:flex;align-items:center;gap:12px}
+.self-menu header{margin-bottom:10px}
+.self-menu h2{flex:1;font-size:21px;font-weight:700;letter-spacing:-.4px}
+.self-menu header button{justify-content:center;width:40px;height:40px;border-radius:50%;background:#ffffff09}
+.self-level{border-block:1px solid #fbd49422;padding:12px 0;margin-bottom:16px}
+.self-level>div:last-child{flex:1;min-width:0}
+.self-level strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.self-level span{font-size:13px;color:var(--social-gold)}
+.self-level progress{display:block;width:100%;height:6px;border:0;border-radius:9px;overflow:hidden;margin-top:8px;accent-color:#7defc8;background:#ffffff1a}
+.self-level progress::-webkit-progress-bar{background:transparent}
+.self-level progress::-webkit-progress-value{background:#7defc8}
+.self-choice{
+  width:100%;margin:8px 0;padding:10px 13px;min-height:51px;border-radius:13px;
+  border:1px solid #ffcf802d;background:#ffd79609;font-weight:600;font-size:15px
+}
+.self-choice>svg,.self-menu small,.self-account{color:var(--social-gold)}
+.self-choice span{flex:1;text-align:left}
+.self-choice small{gap:4px;white-space:nowrap;font-size:12px}
+.self-choice:disabled img{filter:grayscale(.8);opacity:.65}
+.self-choice:disabled small,.self-menu p{color:var(--social-muted)}
+.self-choice[aria-pressed=true]{background:#83ffd813;border-color:#83ffd877}
+.self-choice[aria-pressed=true] small{color:#83ffd8}
+.self-account{width:100%;min-height:44px;justify-content:center;font-size:15px;font-weight:600}
+.self-menu p{font-size:13px;line-height:1.5;margin:12px 0}
+.self-portal .social-wardrobe-backdrop{padding:10px;align-items:center}
+.self-portal .social-wardrobe{width:min(100%,540px);border-radius:20px;overscroll-behavior:contain}
+.self-portal .social-wardrobe .self-account{position:sticky;top:85px;background:#1b1712;z-index:1;margin-bottom:8px}
+.self-portal .social-wardrobe-tabs button{font-size:14px;min-height:44px}
+.self-portal .social-wardrobe-categories{flex-wrap:wrap;gap:5px}
+.self-portal .social-wardrobe-categories button{border-radius:8px;font-size:12px;min-height:36px}
+.self-portal .social-wardrobe-balance,.self-portal .social-item-card strong{font-size:13px}
+.self-portal .social-item-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+.self-portal .social-item-card{border-radius:13px}
+.self-portal .social-wardrobe-header{z-index:9}
+.self-portal .social-wardrobe .self-account{z-index:8}
+.self-portal .social-item-card .social-avatar-body{height:28%}
+.self-portal .social-item-card .social-avatar-leg{width:13%;left:36%}
+.self-portal .social-item-card .social-avatar-leg-right{left:51%}
+.self-portal .social-item-card .social-avatar-shoe{width:16%}
+.self-portal .social-item-card .social-avatar-shoe-right{left:51%}
+.self-portal .social-item-card small,.self-portal .social-wardrobe-balance small{font-size:11px;line-height:1.4}
+.self-portal .social-item-card svg{display:inline;margin-right:4px}
+.self-portal .social-item-card button{min-height:39px;margin-top:auto;border-radius:9px;font-size:13px}
+body:has(.venue-explore) .venue-stats{width:min(100%,540px);height:min(76dvh,670px);overflow:hidden;padding:0}
+body:has(.venue-explore) .venue-stats :is(header,nav){flex-shrink:0}
+body:has(.venue-explore) .venue-stats nav button{font-size:13px;min-height:40px;padding-inline:3px}
+body:has(.venue-explore) .venue-stats nav button[aria-pressed=false]{color:#ded1be}
+body:has(.venue-explore) .venue-stats nav button[aria-pressed=true]{background:#ffd287;color:#1c140a}
+body:has(.venue-explore) .venue-stats main .text-xs{color:#f8e6c6;font-size:13px}
+body:has(.venue-explore) .venue-stats main .bg-brand-neon-purple{background:linear-gradient(90deg,#35ad99,#98f3d9)}
+body:has(.venue-explore) .venue-stats header button{color:#ffe1a4}
+body:has(.venue-explore) .venue-stats main{padding:18px}
+body:has(.venue-explore) .venue-stats main .text-center{color:#dacaaf}
+@media(max-width:355px){.self-choice{font-size:13px;padding:8px}.self-choice small{font-size:11px}}
+

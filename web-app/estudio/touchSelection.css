@@ -1,0 +1,12 @@
+html[data-jukebox-ui], html[data-jukebox-ui] :is(body, iframe, canvas, button, svg, img) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-jukebox-ui] :is(input, textarea, [contenteditable]:not([contenteditable="false"]), [data-copyable]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+html[data-jukebox-ui] :is(select, a[href]) { -webkit-touch-callout: default }
+html[data-jukebox-ui] :is(img, svg, canvas, iframe) { -webkit-user-drag: none }

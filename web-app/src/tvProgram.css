@@ -1,0 +1,138 @@
+.cast[data-program="secret"] section {max-width:70vw}
+.cast[data-program="secret"] h1 {font-size:min(7.5vh,6vw)}
+.cast[data-program="secret"] .cast-link img {width:min(22vh,19vw)}
+@media (orientation:portrait){
+  .cast[data-program="secret"] section {max-width:none;bottom:25%}
+  .cast[data-program="secret"] h1 {font-size:8vw}
+  .cast[data-program="secret"] .cast-link img {width:min(30vw,15vh)}
+}
+.cast.tv-live::after {
+  background:linear-gradient(90deg,rgba(9,6,14,.91),rgba(9,6,14,.63) 57%,transparent 87%),
+    linear-gradient(180deg,#0e0914c9,transparent 30%,transparent 55%,#09060cf5);
+}
+.cast.tv-live section {top:15.5%;bottom:auto;width:67%}
+.cast.tv-live h1 {font-size:min(7.7vh,5.75vw);margin:.5vh 0 0}
+.cast.tv-live p {
+  position:fixed;left:4.7%;bottom:6.4%;width:65%;
+  font-size:min(3.3vh,2.38vw);text-wrap:balance;line-height:1.2;
+}
+.tv-board {
+  position:absolute;top:29.7%;left:4.7%;width:62%;height:51%;
+  display:flex;flex-direction:column;justify-content:center;gap:.68vh;
+  --mint:#89f1d2;
+}
+.tv-row {
+  display:flex;align-items:center;gap:1.7vw;padding:0 1.65vw;
+  flex:1 1 0;min-height:0;max-height:14vh;overflow:hidden;
+  border-left:.35vw solid #60565a;
+  background:linear-gradient(90deg,#251c25f5,#201a23cd 75%,#140f19e8);
+  box-shadow:inset 0 1px #fff1bd22,0 .5vh 2vh #07050d36;
+}
+.tv-row.hot {
+  border-color:var(--gold);
+  background:linear-gradient(90deg,#593827fa,#392627ec 68%,#2b1d22ef);
+  box-shadow:inset 0 1px #ffd08c55,0 .5vh 2vh #07050d36;
+}
+.tv-row.hot .tv-index,.tv-row.hot .tv-label b {color:var(--gold)}
+.tv-index,.tv-value b,.tv-meta b,.tv-label b {font:800 min(5.2vh,3.8vw)/1 "Barlow Condensed",Impact,sans-serif}
+.tv-index {color:#b3a5ab;flex:0 0 1.1em;text-align:center}
+.tv-label {min-width:0;flex:1}
+.tv-label b,.tv-label span,.tv-meta span,.tv-meta small {
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tv-label b {font-size:min(4.65vh,3.3vw);line-height:1.05;padding-bottom:.06em}
+.tv-label span {font-size:min(2.38vh,1.8vw);color:#e2d9d4}
+.tv-value {text-align:right;color:var(--mint);display:flex;align-items:baseline;gap:.4vw}
+.tv-value span {font-size:min(2.2vh,1.6vw);font-weight:600;min-width:2.55em;text-align:left}
+.cast[data-program="duel"] .tv-row {max-height:18.5vh}
+.cast[data-program="duel"] .tv-label b {font-size:min(6vh,4.2vw)}
+.cast[data-program="duel"] .tv-label span {font-size:min(3vh,2.1vw);margin-top:.45vh}
+.cast[data-program="duel"] .tv-value b {font-size:min(7vh,4.9vw)}
+.tv-arrive {animation:tvArrive .48s cubic-bezier(.15,.83,.3,1) var(--delay,0s) both}
+@keyframes tvArrive {from{opacity:0;transform:translateY(var(--shift,1em))}to{opacity:1;transform:none}}
+.tv-sleeve {display:flex;align-items:center;gap:2.35vw;animation:tvArrive .55s both}
+.tv-record {
+  width:min(35vh,21vw);aspect-ratio:1;flex:none;border-radius:50%;position:relative;
+  background:radial-gradient(circle,#100b14 2%,transparent 2.4%),
+    repeating-radial-gradient(circle,#0000 0 1.6%,#fff1c81a 1.9%,#0007 2.2%),
+    conic-gradient(from 25deg,#0a0811,#494144 16%,#121119 27%,#0a0811 49%,#675451 64%,#17131d 75%,#0a0811);
+  box-shadow:inset 0 0 0 .25vh #9f8976,0 1.2vh 6vh #000b;
+}
+.tv-record::before {
+  content:"";position:absolute;inset:30%;border-radius:50%;background:#25121e url('./tv-skull.svg') center/65% no-repeat;
+  box-shadow:inset 0 0 0 .5vh #301226,inset 0 0 0 1vh var(--gold);
+  animation:recordTurn 6s linear infinite;
+}
+.tv-meta {min-width:0;text-shadow:0 .25vh 1.2vh black}
+.tv-meta span {font-size:min(2.55vh,2vw);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+.tv-meta b {font-size:min(8.7vh,6vw);line-height:1.01;color:var(--gold);margin:1vh 0 1.8vh;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tv-meta small {font-size:min(3.25vh,2.4vw);font-weight:500;white-space:normal;overflow-wrap:anywhere}
+@media (orientation:portrait) {
+  .cast.tv-live::after {background:linear-gradient(#0b070eb0,#100a14a6 55%,#09060cf2 77%)}
+  .cast.tv-live section {top:13%;width:88%}
+  .cast.tv-live h1 {font-size:min(8.25vw,5.3vh);line-height:1.02}
+  .cast.tv-live p {width:88%;left:6%;bottom:26%;font-size:min(4.1vw,2.4vh)}
+  .cast.tv-live .cast-channel {display:none}
+  .cast.tv-live .cast-link {bottom:2.7%;gap:.9vh}
+  .cast.tv-live .cast-link img {width:min(30vw,16.9vh)}
+  .tv-board {top:22%;height:43%;width:90%;left:5%}
+  .tv-row {padding:0 2.5vw;gap:2.4vw;max-height:10vh;border-left-width:.8vw}
+  .tv-index,.tv-value b {font-size:6.8vw}
+  .tv-label b {font-size:min(5.55vw,3.8vh)}
+  .cast[data-program="missions"] .tv-label b {white-space:normal;text-wrap:balance}
+  .tv-label span,.tv-value span {font-size:min(3.15vw,2.2vh)}
+  .tv-value {flex-direction:column;align-items:center;gap:0}
+  .tv-value span {min-width:0}
+  .cast[data-program="duel"] .tv-label b,.cast[data-program="duel"] .tv-value b {font-size:6.6vw}
+  .cast[data-program="duel"] .tv-label span {font-size:3.8vw}
+  .tv-sleeve {flex-direction:column;text-align:center;gap:2vh}
+  .tv-record {width:min(18vh,36vw)}
+  .tv-meta {width:100%}
+  .tv-meta b {font-size:min(9vw,5.5vh);-webkit-line-clamp:2}
+  .tv-meta span {font-size:3.6vw}
+  .tv-meta small {font-size:min(4.25vw,2.65vh)}
+}
+.cast.tv-spotlight::after {
+  background:linear-gradient(90deg,transparent 23%,#100912eb 31%,#100912d9 61%,#1009121a 83%),
+    linear-gradient(180deg,#0e0914d9,transparent 30%,transparent 80%,#09060cf0);
+}
+.cast.tv-spotlight .tv-board {left:30%;top:23%;width:40%;height:59%}
+.tv-dj-info {text-shadow:0 .25vh 1.1vh #08030a;animation:tvArrive .5s both}
+.tv-dj-by,.tv-dj-score span {font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:min(2.6vh,1.9vw)}
+.tv-dj-by {color:var(--mint)}
+.tv-dj-name,.tv-dj-song,.tv-dj-artist {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.04}
+.tv-dj-name,.tv-dj-score b {font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800}
+.tv-dj-name {font-size:min(12vh,8.2vw);color:var(--gold);padding-bottom:.11em}
+.tv-dj-song {font-size:min(5.5vh,3.8vw);padding:.07em 0 .11em}
+.tv-dj-artist {font-size:min(3.2vh,2.1vw);color:#e2d9d4;line-height:1.25}
+.tv-dj-score {display:flex;align-items:center;color:var(--mint);gap:1vw;margin-top:1.8vh;animation:tvArrive .46s .7s both}
+.tv-dj-score b {font-size:min(8vh,5.6vw)}
+@media (orientation:portrait){
+  .cast.tv-spotlight::after {background:linear-gradient(90deg,transparent 35%,#100912e0 47%,#100912b0),linear-gradient(#0e0914b3,transparent 28%,transparent 62%,#09060cf0 75%)}
+  .cast.tv-spotlight .tv-board {left:43%;width:53%;top:23%;height:41%}
+  .tv-dj-by,.tv-dj-score span {font-size:2.65vw}
+  .tv-dj-name {font-size:min(10vw,6.6vh)}
+  .tv-dj-song {font-size:5.6vw}
+  .tv-dj-artist {font-size:3.85vw}
+  .tv-dj-score b {font-size:9vw}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tv-dj-info,.tv-dj-score {animation:none}
+  .tv-arrive,.tv-sleeve,.tv-record::before {animation:none}
+}
+.cast[data-program="last-call"] :is(.cast-link,.cast-air,.cast-channel){display:none}
+.cast[data-program="last-call"]::after{background:linear-gradient(180deg,#0e0712c9,transparent 23%,transparent 51%,#100917b5 76%,#0a040ff7)}
+.cast[data-program="last-call"] section{left:5%;bottom:7%;width:65%}
+.cast[data-program="last-call"] h1{font-size:min(11.9vh,7.2vw);letter-spacing:.004em;line-height:1;margin:0 0 1.6vh}
+.cast[data-program="last-call"] p{font-size:min(3.75vh,2.38vw);font-weight:550;color:var(--gold);line-height:1.2}
+.cast[data-program="last-call"] .tv-board{inset:auto 5% 6.7% auto;height:auto;width:auto;gap:.45vh;align-items:center;text-shadow:0 .25vh 1.4vh #0d0615}
+.call-clock{font:800 min(17vh,10vw)/.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.015em;color:#ffcd74}
+.call-label{text-transform:uppercase;letter-spacing:.18em;font-size:min(2.85vh,1.9vw);font-weight:800}
+@media(orientation:portrait){
+  .cast[data-program="last-call"] .tv-board{inset:12% 0 auto;align-items:center}
+  .call-clock{font-size:21vw}
+  .call-label{font-size:3.85vw}
+  .cast[data-program="last-call"] section{left:5%;width:90%;bottom:8%}
+  .cast[data-program="last-call"] h1{font-size:11.2vw}
+  .cast[data-program="last-call"] p{font-size:4.7vw;text-wrap:balance}
+}

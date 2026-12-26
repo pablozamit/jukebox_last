@@ -14,6 +14,7 @@ export const translations = {
     voted: "Votado",
     add: "Añadir",
     voteButton: "Votar",
+    removeVote: "Retirar voto",
     alreadyVotedNowPlaying: "Ya has votado esta canción.",
     voteNowPlaying: "Votar esta canción.",
     voteDisabledNowPlaying: "No puedes votar esta canción.",
@@ -36,6 +37,7 @@ export const translations = {
     logout: "Cerrar Sesión",
     skipSong: "Saltar Canción",
     nextInQueue: "Siguientes en Cola",
+    tonight: "hoy",
     removeFromQueue: "Quitar de la cola",
     songCatalog: "Catálogo de Canciones",
     hidden: "Oculta / No local",
@@ -58,32 +60,8 @@ export const translations = {
       {
         title: "Recupera tu token",
         text: "Cuando tu canción termine de sonar, recuperarás tu token para volver a votar."
-      },
-      {
-        title: "Tu perfil DJ",
-        text: "Crea tu cuenta para tener 6 propuestas y 10 votos, un nombre de DJ, puntos y logros. Entra en Perfil para ver tu progreso."
-      },
-      {
-        title: "Explora La Catrina",
-        text: "Abre el mapa para explorar el bar. Con tu cuenta puedes personalizar tu muñeco, elegir dónde aparecer y conocer a otros clientes."
-      },
-      {
-        title: "Trivia musical",
-        text: "Si tienes cuenta, busca el regalo y responde la trivia para conseguir propuestas y votos extra."
       }
     ],
-    musicInvitationTitle: "Tú eliges la música",
-    musicInvitationText: "Propón canciones y vota por las que quieres escuchar.",
-    howClose: "Cerrar explicación",
-    howIntro: "Elige lo que suena en La Catrina y descubre todo lo que puedes hacer con tu perfil DJ.",
-    howSections: [
-      { key: 'music', icon: '♫', title: 'Propón y vota canciones', text: 'Busca una canción y propónla para añadirla a la cola. Vota las que ya están en cola para ayudarlas a subir. Cuando suenen, recuperas tu propuesta o voto.' },
-      { key: 'account', icon: '✦', title: 'Crea tu perfil DJ', text: 'Al registrarte eliges tu nombre de DJ y puedes guardar tus canciones favoritas. Tendrás hasta 6 canciones propuestas y 10 votos simultáneos, frente a 3 y 5 como invitado.' },
-      { key: 'points', icon: '★', title: 'Gana puntos y logros', text: 'Cuando suena una canción que propusiste ganas 10 puntos; si la votaste, ganas 5. Usa tus puntos para subir de nivel y canjear votos; desbloquea logros participando.' },
-      { key: 'map', icon: '⌖', title: 'Explora el mapa del bar', text: 'Abre el mapa, personaliza tu muñeco y elige si quieres aparecer y en qué zona. Tu ubicación no se detecta automáticamente; puedes ocultarte cuando quieras.' },
-      { key: 'trivia', icon: '🎁', title: 'Juega a la trivia', text: 'Con una cuenta, responde al regalo de trivia musical para conseguir propuestas y votos extra.' }
-    ],
-    djCreateAccount: "Crear mi cuenta", djAlreadyAccount: "Ya tengo cuenta · Entrar",
     next: "Siguiente",
     finish: "Entendido",
     nowPlayingBtn: "Sonando",
@@ -103,6 +81,8 @@ export const translations = {
     proposalsLabel: "Propuestas",
     votesLabel: "Votos",
     statsTitle: "Estadísticas de La Catrina",
+    statsCostShort: "Coste",
+    statsClose: "Cerrar",
     statsToday: "Hoy",
     statsWeek: "Semana",
     statsMonth: "Mes",
@@ -136,9 +116,9 @@ export const translations = {
       "6 propuestas de canciones (en vez de 3)",
       "10 votos en la cola (en vez de 5)",
       "Gana puntos, sube de nivel y desbloquea logros",
-      "Personaliza tu muñeco y elige si aparecer en el mapa",
-      "Participa en la trivia musical para conseguir bonos",
+      "Aparece en el Top DJs de la semana",
       "Canjea 50 puntos por votos gratis",
+      "Tus datos son privados: sin spam ni publicidad"
     ],
     registerSuccess: "¡Bienvenido, DJ! Ahora tienes el doble de capacidad.",
     registerDjName: "Nombre de DJ",
@@ -146,8 +126,7 @@ export const translations = {
     djNameEmpty: "Elige un nombre de DJ para continuar.",
 
     // Temas de diseño
-    profileShort: "Mi perfil",
-    profileMapEntry: "Ver mi muñeco y aparecer en el mapa",
+    profileShort: "Perfil",
     themeClassic: "Modo Clásico",
     themeNeon: "Modo Nuevo",
     themeSwitchedClassic: "Modo Clásico activado",
@@ -166,7 +145,8 @@ export const translations = {
 
     // Notificaciones en tiempo real
     notifVotedOnYourSong: "🎸 {name} ha votado tu canción '{title}'! ({votes} votos)",
-    notifTokenBack: "Ya tienes disponible el voto o la propuesta que usaste para '{title}'.",
+    notifProposalBack: "Ya puedes proponer otro tema · {title}",
+    notifTokenBack: "Has recuperado tu voto · {title}",
     notifYourSongNext: "🎤 ¡Atención! Tu canción '{title}' va a sonar la siguiente (a no ser que alguien vote más).",
     anonymous: "Anónimo",
     someone: "Alguien",
@@ -192,9 +172,12 @@ export const translations = {
     lastCallTitle: "¡Última llamada!",
     lastCallDesc: "Quedan menos de 30 minutos. ¡Vota tu última canción!",
     djOfNight: "DJ de la noche",
+    djOfLastNight: "DJ de la última noche",
+    weeklyTop: "Mejor de la semana",
 
     // Trivia (juego estilo Kahoot)
     triviaGiftTitle: "Trivia: canción extra",
+    triviaGiftAction: "Jugar por votos extra",
     triviaQuestion: "¿De qué banda o artista es la canción '{song}'?",
     triviaReward: "Acierta y ganas: +1 propuesta de canción y +2 votos extra",
     triviaClose: "Cerrar trivia",
@@ -316,6 +299,7 @@ export const translations = {
     voted: "Voted",
     add: "Add",
     voteButton: "Vote",
+    removeVote: "Remove vote",
     alreadyVotedNowPlaying: "You already voted for this song.",
     voteNowPlaying: "Vote for this song.",
     voteDisabledNowPlaying: "Cannot vote for this song.",
@@ -338,6 +322,7 @@ export const translations = {
     logout: "Logout",
     skipSong: "Skip Song",
     nextInQueue: "Next in Queue",
+    tonight: "tonight",
     removeFromQueue: "Remove from queue",
     songCatalog: "Song Catalog",
     hidden: "Hidden / Not local",
@@ -360,32 +345,8 @@ export const translations = {
       {
         title: "Get your token back",
         text: "Once your song finishes playing, you'll get your token back to vote again."
-      },
-      {
-        title: "Your DJ profile",
-        text: "Create an account for 6 proposals and 10 votes, a DJ name, points and achievements. Open Profile to see your progress."
-      },
-      {
-        title: "Explore La Catrina",
-        text: "Open the map to explore the bar. With an account you can customize your avatar, choose where to appear and meet other guests."
-      },
-      {
-        title: "Music trivia",
-        text: "With an account, find the gift and answer the music trivia to earn extra proposals and votes."
       }
     ],
-    musicInvitationTitle: "You choose the music",
-    musicInvitationText: "Suggest songs and vote for what you want to hear.",
-    howClose: "Close explanation",
-    howIntro: "Choose what plays at La Catrina and discover what you can do with your DJ profile.",
-    howSections: [
-      { key: 'music', icon: '♫', title: 'Suggest and vote for songs', text: 'Search for a song and suggest it to add it to the queue. Vote for songs already in the queue to help them rise. When they play, your proposal or vote becomes available again.' },
-      { key: 'account', icon: '✦', title: 'Create your DJ profile', text: 'Register to choose your DJ name and save your favourite songs. You can have up to 6 proposed songs and 10 votes at once, compared with 3 and 5 as a guest.' },
-      { key: 'points', icon: '★', title: 'Earn points and achievements', text: 'When a song you proposed plays, you earn 10 points; if you voted for it, you earn 5. Earn points to level up and redeem votes; unlock achievements by taking part.' },
-      { key: 'map', icon: '⌖', title: 'Explore the bar map', text: 'Open the map, customize your avatar and choose whether and where to appear. Your location is not detected automatically; you can hide whenever you like.' },
-      { key: 'trivia', icon: '🎁', title: 'Play trivia', text: 'With an account, answer the music trivia gift to earn extra proposals and votes.' }
-    ],
-    djCreateAccount: "Create my account", djAlreadyAccount: "Have an account? Sign in",
     next: "Next",
     finish: "Got it",
     nowPlayingBtn: "Playing",
@@ -405,6 +366,8 @@ export const translations = {
     proposalsLabel: "Proposals",
     votesLabel: "Votes",
     statsTitle: "La Catrina Statistics",
+    statsCostShort: "Cost",
+    statsClose: "Close",
     statsToday: "Today",
     statsWeek: "Week",
     statsMonth: "Month",
@@ -438,9 +401,9 @@ export const translations = {
       "6 song proposals (instead of 3)",
       "10 votes in the queue (instead of 5)",
       "Earn points, level up and unlock achievements",
-      "Customize your avatar and choose whether to appear on the map",
-      "Play music trivia to earn bonuses",
+      "Appear on the weekly Top DJs leaderboard",
       "Exchange 50 points for free votes",
+      "Your data is private: no spam or ads"
     ],
     registerSuccess: "Welcome, DJ! You now have double capacity.",
     registerDjName: "DJ name",
@@ -448,8 +411,7 @@ export const translations = {
     djNameEmpty: "Pick a DJ name to continue.",
 
     // Design themes
-    profileShort: "My profile",
-    profileMapEntry: "See my avatar and appear on the map",
+    profileShort: "Profile",
     themeClassic: "Classic Mode",
     themeNeon: "New Mode",
     themeSwitchedClassic: "Classic mode enabled",
@@ -468,7 +430,8 @@ export const translations = {
 
     // Real-time notifications
     notifVotedOnYourSong: "🎸 {name} voted for your song '{title}'! ({votes} votes)",
-    notifTokenBack: "Your vote or song suggestion for '{title}' is available to use again.",
+    notifProposalBack: "You can suggest another track · {title}",
+    notifTokenBack: "You got your vote back · {title}",
     notifYourSongNext: "🎤 Heads up! Your song '{title}' is playing next (unless someone outvotes it).",
     anonymous: "Anonymous",
     someone: "Someone",
@@ -494,9 +457,12 @@ export const translations = {
     lastCallTitle: "Last call!",
     lastCallDesc: "Less than 30 minutes left. Vote your last song!",
     djOfNight: "DJ of the night",
+    djOfLastNight: "Last night's DJ",
+    weeklyTop: "Top DJ of the week",
 
     // Trivia (Kahoot-style game)
     triviaGiftTitle: "Trivia: extra song",
+    triviaGiftAction: "Play for extra votes",
     triviaQuestion: "Which band or artist is the song '{song}' from?",
     triviaReward: "Answer right and win: +1 song proposal and +2 extra votes",
     triviaClose: "Close trivia",

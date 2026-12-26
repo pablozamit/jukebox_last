@@ -1,10 +1,12 @@
-.social-panel {
+.social-panel, .self-portal {
   --social-ink: #f4ecd9;
   --social-muted: rgba(244, 236, 217, .58);
   --social-gold: #c8a258;
   --social-border: rgba(200, 162, 88, .24);
   --social-surface: #15120f;
   --social-raised: #1c1712;
+}
+.social-panel {
   position: relative;
   z-index: 12;
   color: var(--social-ink);
@@ -131,12 +133,6 @@
 .social-blocked-toggle { margin-top: 4px; color: rgba(218,159,139,.68); }.social-blocked-list { padding: 0 7px 5px; border-top: 1px solid rgba(200,162,88,.1); }.social-blocked-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; border-bottom: 1px solid rgba(200,162,88,.07); color: var(--social-muted); font-size: 10px; }.social-blocked-list button { border: 0; background: transparent; color: #dcaa96; font-size: 10px; cursor: pointer; }
 .social-block-button { margin-top: 8px; color: rgba(218,159,139,.72); }
 .social-presence-main { display: flex; align-items: center; gap: 10px; }
-.social-map-location { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 10px; color: #f4e1ba; font-size: 12px; font-weight: 700; border: 1px solid rgba(200,162,88,.25); background: rgba(200,162,88,.08); }
-.social-zone-access { flex: none; margin-top: 8px; color: var(--social-muted); font-size: 11px; }
-.social-zone-access summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
-.social-zone-access > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
-.social-zone-access button { min-height: 38px; padding: 6px 10px; border: 1px solid var(--social-border); color: var(--social-ink); background: rgba(200,162,88,.08); }
-.social-zone-access button[aria-pressed="true"] { border-color: #e7bd6e; background: rgba(200,162,88,.25); }
 .social-presence-main .social-appear-controls { flex: 1; min-width: 0; }
 .social-presence-main .social-zone-select { min-height: 40px; padding: 0 10px; border: 1px solid rgba(200,162,88,.17); background: rgba(8,7,6,.24); color: rgba(244,236,217,.76); }
 .social-presence-main .social-zone-select select { max-width: 230px; border-color: rgba(200,162,88,.3); background-color: #211a13; font-size: 12px; }
@@ -153,6 +149,8 @@
 .social-view-tabs button[aria-selected="true"]::after { display: none; }
 .social-map-content { height: clamp(370px, 48vw, 520px); min-height: 340px; margin-top: 8px; border-color: rgba(216,173,100,.28); background: radial-gradient(ellipse at 50% 43%,#3c3023 0%,#281e17 45%,#17120f 100%); box-shadow: inset 0 0 0 1px rgba(246,213,153,.035), 0 13px 34px rgba(0,0,0,.28); }
 .social-map-help { flex: none; margin: 7px 0 0; color: var(--social-muted); font-size: 11px; line-height: 1.45; }
+.social-map-first-use { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 4px; padding: 10px 12px; border-left: 2px solid #c8a258; background: linear-gradient(90deg, rgba(200,162,88,.1), transparent); color: var(--social-muted); font-size: 11px; line-height: 1.4; }
+.social-map-first-use strong { color: var(--social-gold); font-size: 13px; font-weight: 600; }
 .social-map-content::after { position: absolute; z-index: 1; inset: 0; content: ''; pointer-events: none; box-shadow: inset 0 0 75px rgba(10,7,5,.28); }
 .social-map-stage { background: radial-gradient(ellipse at 50% 45%,rgba(220,171,94,.065),transparent 68%); }
 .social-map-placeholder { border-color: rgba(234,196,126,.37); background: linear-gradient(130deg,rgba(139,97,53,.25),rgba(77,65,47,.15)); box-shadow: inset 0 0 0 6px rgba(11,10,9,.36),inset 0 0 0 7px rgba(232,190,115,.12),0 8px 36px rgba(0,0,0,.23); }
@@ -223,3 +221,47 @@
 @media (prefers-reduced-motion: reduce) {
   .social-panel *, .social-panel *::before, .social-panel *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.venue-people-shade {position:fixed;inset:0;z-index:119;background:#0b08116b}
+.social-panel.venue-people.is-expanded {
+  inset: auto 0 max(10px,env(safe-area-inset-bottom));
+  width: min(94vw,480px);
+  margin: 0 auto;
+  padding: 14px;
+  max-height: calc(100dvh - 60px - env(safe-area-inset-bottom));
+  border: 1px solid #ffcf8652;
+  border-radius: 24px;
+  background: linear-gradient(145deg,#2c1f1b,#100f15 64%);
+  box-shadow: 0 12px 40px #0007;
+}
+.venue-people .social-panel-header {top:-14px;margin:-14px -14px 0;padding:14px;background:#221a19}
+.venue-people #social-panel-heading {color:#ffe2ae;font:19px Georgia;letter-spacing:0;text-transform:none}
+.venue-people .social-minimize-button {border-radius:24px;min-height:40px}
+.venue-people .social-person-row,.venue-people .social-presence-controls button,.venue-people .social-zone-select,.venue-people .social-inbox-toggle {border-radius:12px;min-height:42px}
+.social-panel.venue-people.is-expanded .social-map-content {min-height:0;max-height:34dvh;flex:0 0 auto;height:auto;background:#110d124d;border-radius:15px;overflow:auto}
+.venue-people .social-map-content::after {display:none}
+.venue-people .social-people-list {max-height:33dvh}
+.venue-people .social-empty {padding:24px 12px;font-size:14px}
+.venue-people .social-presence-help {font-size:12px}
+.venue-people .social-dj-card-wrap {align-items:center;padding:12px 12px var(--bar-space,78px)}
+.venue-people .social-dj-card {max-height:calc(100dvh - var(--bar-space,78px) - 30px);padding:16px;border:1px solid #ffcf8652;border-radius:22px;overscroll-behavior:contain}
+.venue-people .social-card-header {position:sticky;top:-16px;z-index:6;background:#221a18;margin:-16px -16px 0;padding:10px 12px 10px 18px}
+.venue-people .social-card-header button {min-width:44px;min-height:44px}
+.venue-people .social-card-person {border-radius:16px;min-height:96px}
+.venue-people .social-card-person small {font-size:13px}
+.profile-proposals {margin:16px 0 12px}
+.profile-proposals h3 {display:flex;align-items:center;gap:6px;color:#ffdaa0;font:600 15px/1.3 'Segoe UI',sans-serif;margin:0 0 8px}
+.profile-proposals h3 small {margin-left:auto;color:#d0ba9d;font-size:11px;font-weight:400}
+.profile-proposals p {font-size:14px;line-height:1.55;color:#e3d3bd;margin:0;padding:12px;background:#ffffff08;border-radius:12px}
+.profile-proposals ul {list-style:none;padding:0;margin:0}
+.profile-proposals li {display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 3px;border-top:1px solid #ffdcad24}
+.profile-proposals li svg {flex:none;color:#f8bf79}
+.profile-proposals li div {flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.profile-proposals li strong {font-size:14px;color:#fff4de}
+.profile-proposals li span {display:block;font-size:13px;color:#d0ba9d}
+.profile-proposals li small {font-size:11px;font-weight:600;white-space:nowrap;color:#c5bab1}
+.profile-proposals [data-state=queued] {color:#ffd090}
+.profile-proposals [data-state=playing] {padding:4px 7px;border-radius:9px;color:#abf6de;background:#28423d}
+.venue-people .social-presence-main:has(>strong) {flex-flow:row wrap;align-items:center;justify-content:space-between}
+.venue-people .social-presence-main>strong {color:#ffdc9d;font-size:13px}
+@media(min-width:730px){.social-panel.venue-people.is-expanded {inset:84px 22px auto auto;max-height:calc(100dvh - 108px)}}

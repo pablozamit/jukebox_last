@@ -2,15 +2,119 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=catrina-1" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>La Catrina - Rocola</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>La Catrina · Jukebox</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Inter:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   </head>
   <body>
     <div id="root"></div>
+<style>
+  #record-boot{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 29% 27%,#45241e77,transparent 58%),radial-gradient(ellipse at 83% 70%,#12363855,transparent 55%),#100e12;color:#ffe4b2;text-align:center;transition:opacity .16s ease .08s;font-family:system-ui,sans-serif}
+  #record-boot .record-box{padding:24px 0}
+  #record-boot .record{position:relative;width:min(64vw,50dvh,310px);aspect-ratio:1;margin:auto;isolation:isolate;border-radius:50%;box-shadow:0 20px 46px #000b,0 0 64px #db864216}
+  #record-boot .grooves{position:absolute;inset:3.3%;border-radius:50%;background:
+    conic-gradient(from 25deg,transparent 2%,#efc79731 9%,#fff4d133 10%,transparent 17% 27%,#84dcd913 33%,transparent 38% 51%,#eacfa331 59%,#ffe4b62b 60%,transparent 67% 77%,#96e7df15 83%,transparent 88%),
+    radial-gradient(circle,#111016 29%,transparent 30% 39%,#010105 39.5%,transparent 40% 49%,#000 49.5%,transparent 50% 59%,#000 59.5%,transparent 60% 67%,#0b0b10 68%),
+    repeating-radial-gradient(circle,#111116 0 1px,#303034 1.4px,#0b0b10 2.4px);
+    box-shadow:inset 0 0 0 1px #9383758c,inset 0 0 0 4px #040405,inset 0 0 0 5px #444046;
+    animation:record-spin 5s linear infinite;will-change:transform}
+  #record-boot .record-progress{position:absolute;inset:1%;border-radius:50%;box-shadow:inset 0 0 0 3px #ffdc9c20}
+  #record-boot .arc-window{position:absolute;top:0;width:50%;height:100%;overflow:hidden}
+  #record-boot .arc-window:first-child{left:50%}
+  #record-boot .arc{position:absolute;top:0;width:200%;height:100%;border:clamp(3px,.97vw,4px) solid #ffca7c;border-radius:50%;box-sizing:border-box;box-shadow:inset 0 0 6px #f3924b80;transition:transform .65s ease-out;will-change:transform;transform:rotate(0deg)}
+  #record-boot .arc-window:first-child .arc{left:-100%;clip-path:inset(0 50% 0 0)}
+  #record-boot .arc-window:last-child{left:0}
+  #record-boot .arc-window:last-child .arc{left:0;clip-path:inset(0 0 0 50%)}
+  #record-boot .seal{position:absolute;inset:30.3%;width:39.4%;height:39.4%;color:#ffe8b7;overflow:visible}
+  #record-boot .seal text{fill:currentColor;font:700 12.5px Georgia,serif;letter-spacing:1.1px}
+  #record-boot .seal .label-b{font:700 7.7px Arial,sans-serif;letter-spacing:.65px}
+  #record-boot .disc-title{font:700 clamp(21px,5.9vw,28px) Georgia,serif;letter-spacing:.15em;margin:28px 0 8px;padding-left:.15em}
+  #record-boot .boot-status{font-size:14px;letter-spacing:.03em;color:#d9cbbb}
+  #record-boot .boot-more{margin-top:22px;font-size:14px}
+  #record-boot a{display:inline-block;color:#96f4d8;padding:12px}
+  #record-boot.complete{opacity:0;pointer-events:none}
+  @keyframes record-spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#record-boot .grooves{animation:none}#record-boot .arc,#record-boot{transition:none}}
+</style>
+<div id="record-boot">
+  <div class="record-box">
+    <div class="record" aria-hidden="true">
+      <div class="grooves"></div>
+      <div class="record-progress">
+        <div class="arc-window"><div class="arc"></div></div>
+        <div class="arc-window"><div class="arc"></div></div>
+      </div>
+      <svg class="seal" viewBox="0 0 100 100">
+        <defs>
+          <path id="label-a" d="M12,50 A38,38 0 1 1 88,50"/>
+          <path id="label-b" d="M6,50 A44,44 0 1 0 94,50"/>
+        </defs>
+        <circle cx="50" cy="50" r="49" fill="#822b28" stroke="#ffcc86" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="46.4" fill="none" stroke="#ffba7d" stroke-width=".6"/>
+        <circle cx="50" cy="50" r="31.5" fill="#23151a" stroke="#ffcc86"/>
+        <text><textPath href="#label-a" startOffset="50%" text-anchor="middle">LA CATRINA</textPath></text>
+        <text class="label-b"><textPath href="#label-b" startOffset="50%" text-anchor="middle">COCKTAILS ★ ROCK</textPath></text>
+        <path fill="currentColor" d="M11 45l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zm78 0 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>
+        <svg x="27" y="24" width="46" height="52" viewBox="0 0 42 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 5C11 1 1 13 3 24q0 7 9 10l1 7q8 6 16 0l1-7q9-3 9-10C41 13 31 1 21 5ZM13 36q8 4 16 0M17 38v5m4-5v6m4-6v5"/><g fill="currentColor"><path d="m21 9 2 4-2 4-2-4zm0 18-2 5 2-1 2 1z"/><circle cx="13" cy="23" r="4"/><circle cx="29" cy="23" r="4"/></g><path d="M7 21q4-9 10-3m8 0q6-6 10 3M9 29l5 2m14 0 5-2"/></svg>
+      </svg>
+    </div>
+    <div class="disc-title">JUKEBOX</div>
+    <div class="boot-status" role="status">Cargando la jukebox…</div>
+    <div class="boot-more" hidden><a href="">Reintentar</a><a href="/clasica">Vista clásica</a></div>
+  </div>
+</div>
+<script>
+  ;(()=>{
+    const cover=document.getElementById('record-boot')
+    if(/^\/(admin|clasica)\/*$/.test(location.pathname)){cover.remove();return}
+    const [east,west]=cover.querySelectorAll('.arc'),status=cover.querySelector('.boot-status')
+    const more=cover.querySelector('.boot-more'),root=document.getElementById('root')
+    let english=false,stage=0,ended=false
+    try{english=localStorage.getItem('lang')==='en'}catch{}
+    if(english){
+      more.firstElementChild.textContent='Retry'
+      more.lastElementChild.textContent='Classic view'
+    }
+    if(!/^\/(tv|admin|clasica)\b/.test(location.pathname)){
+      const fast=document.createElement('button')
+      fast.textContent=english?'Search songs now':'Buscar canción ya'
+      fast.style.cssText='color:#96f4d8;background:none;border:0;padding:14px;font:inherit;cursor:pointer'
+      fast.onclick=()=>{
+        window.catrinaFast=true
+        fast.textContent=english?'Opening music…':'Abriendo música…'
+        window.dispatchEvent(new Event('catrina-fast'))
+      }
+      more.before(fast)
+    }
+    const waiting=setTimeout(()=>{more.hidden=false},15000)
+    const update=(value,es,en)=>{
+      if(ended||value<=stage)return
+      stage=value
+      // Compositor transforms stay animated during synchronous WebGL setup.
+      east.style.transform='rotate('+Math.min(180,value*3.6)+'deg)'
+      west.style.transform='rotate('+Math.max(0,value*3.6-180)+'deg)'
+      if(es)status.textContent=english?en:es
+      if(value===100){
+        ended=true
+        clearTimeout(waiting)
+        east.style.transitionDuration=west.style.transitionDuration='.16s'
+        cover.classList.add('complete')
+        root.inert=false
+        root.removeAttribute('aria-busy')
+        setTimeout(()=>cover.remove(),260)
+        delete window.catrinaLoad
+      }
+    }
+    root.inert=true
+    root.setAttribute('aria-busy','true')
+    window.catrinaLoad=update
+    status.textContent=english?'Loading the jukebox…':'Cargando la jukebox…'
+    requestAnimationFrame(()=>update(16))
+  })()
+</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e10">
+  <link rel="icon" href="/favicon.svg">
+  <title>La Catrina · Vista móvil</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body,iframe{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    iframe{-webkit-user-drag:none}
+    body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#40281f 0,#1b1416 53%,#09090e 100%);height:100dvh}
+    iframe{position:fixed;top:50%;left:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--scale,1));border:0;border-radius:26px;box-shadow:0 0 0 1px #ffcf8650,0 24px 70px #0007;background:#100e10}
+    @media(pointer:coarse),(max-width:600px){iframe{top:0;left:0;width:100%;height:100dvh;border-radius:0;transform:none}}
+  </style>
+</head>
+<body>
+  <script>
+    function fit(){
+      document.documentElement.style.setProperty('--scale',Math.min(1,(innerWidth-18)/390,(innerHeight-20)/844))
+    }
+    fit()
+    addEventListener('resize',fit)
+  </script>
+  <iframe data-phone-preview title="La Catrina en móvil" src="/3d" allowfullscreen></iframe>
+</body>
+</html>

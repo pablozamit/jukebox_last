@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import { BarChart3, X, Disc3, Flame } from 'lucide-react';
 import { collection, doc, getDoc } from 'firebase/firestore';
+import { useSocialDialogFocus } from './hooks/useSocialDialogFocus';
 import { db } from './firebase';
 
 export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextClass, getServerTime }) {
+  const dialogRef = useSocialDialogFocus(onClose);
   const [range, setRange] = useState('hoy');
   const [data, setData] = useState({ plays: {}, votes: {}, time: {}, playsTotal: {}, votesTotal: {} });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const fetchStats = async () => {
       setLoading(true);
       try {
@@ -23,9 +26,8 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
         const results = await Promise.all(baseDocs.map(id => getDoc(doc(statsRef, id))));
         const newData = { plays: {}, votes: {}, time: {}, playsTotal: {}, votesTotal: {} };
 
-        // Frescura de los contadores 'hoy'/'semana': el bridge los reinicia al abrir
-        // el bar. Si no ha habido actividad en la sesión actual, son de un día
-        // anterior (p. ej. al consultar un lunes estando cerrados).
+        // El contador de hoy se reinicia al iniciar la jornada; los acumulados
+        // semanal y mensual se conservan mientras el local está cerrado.
         let lastActive = 0;
         try {
           const npSnap = await getDoc(doc(db, 'state', 'nowPlaying'));
@@ -34,16 +36,11 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
         const boundary = new Date(getServerTime());
         boundary.setHours(2, 0, 0, 0);
         if (getServerTime() < boundary.getTime()) boundary.setDate(boundary.getDate() - 1);
-        const monday = new Date(getServerTime());
-        monday.setHours(2, 0, 0, 0);
-        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-
         results.forEach((docSnap, index) => {
           if (docSnap.exists()) {
             const id = baseDocs[index];
             const data = docSnap.data();
-            const stale = (range === 'hoy' && lastActive < boundary.getTime())
-                       || (range === 'semana' && lastActive < monday.getTime());
+            const stale = range === 'hoy' && lastActive < boundary.getTime();
             if (stale) return;
             if (id === `plays_${range}`) newData.plays = data;
             else if (id === `votes_${range}`) newData.votes = data;
@@ -56,14 +53,15 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
           newData.playsTotal = newData.playsTotal || newData.plays;
           newData.votesTotal = newData.votesTotal || newData.votes;
         }
-        setData(newData);
+        if (active) setData(newData);
       } catch (error) {
         console.error("Error fetching stats:", error);
       }
-      setLoading(false);
+      if (active) setLoading(false);
     };
     fetchStats();
-  }, [range]);
+    return () => { active = false; };
+  }, [range, getServerTime]);
 
   const renderTopList = (statsMap, title) => {
     const sorted = Object.entries(statsMap)
@@ -106,7 +104,8 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
     const keys = isHoy
       ? ['18', '19', '20', '21', '22', '23', '0', '1']
       : Array.from({ length: 7 }, (_, i) => ((i + 1) % 7).toString());
-    const maxCount = Math.max(...Object.values(timeData), 0) || 1;
+    const maxCount = Math.max(...keys.map(key => timeData[key] || 0));
+    if (!maxCount) return null;
 
     return (
       <div className="space-y-4">
@@ -123,10 +122,10 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
                   <div
                     className={`w-full border-t rounded-t-sm transition-all duration-500 ${isCatrina ? 'bg-brand-gold/20 border-brand-gold' : 'bg-brand-neon-green/40 border-brand-neon-green'}`}
                     style={{ height: `${height}%` }}
-                    title={`${count} votos`}
+                    title={`${count} ${t.votes}`}
                   />
                 </div>
-                <span className={`text-[10px] ${isCatrina ? 'text-brand-gold/40' : 'text-zinc-500'}`}>
+                <span className={`text-[10px] ${isCatrina ? 'text-brand-gold/80' : 'text-zinc-300'}`}>
                   {isHoy ? `${key}h` : t.daysShort[parseInt(key)]}
                 </span>
               </div>
@@ -173,13 +172,14 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
   };
 
   return (
-    <div className={`fixed inset-0 z-[110] flex flex-col ${isCatrina ? 'bg-[#0f0d0a]' : 'bg-zinc-950'}`}>
+    <div className="stats-shade" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t.statsTitle} className={`venue-stats fixed inset-0 z-[110] flex flex-col ${isCatrina ? 'bg-[#0f0d0a]' : 'bg-zinc-950'}`}>
       <header className={`p-4 border-b flex items-center justify-between ${isCatrina ? 'border-brand-gold/10' : 'border-brand-gold/20'}`}>
         <h2 className="text-xl font-bold text-brand-gold flex items-center gap-2">
           <BarChart3 />
           {t.statsTitle}
         </h2>
-        <button onClick={onClose} className={`p-2 transition-colors ${isCatrina ? 'text-brand-gold/40 hover:text-brand-gold' : 'text-zinc-400 hover:text-white'}`}>
+        <button aria-label={t.statsClose} onClick={onClose} className={`p-2 transition-colors ${isCatrina ? 'text-brand-gold/40 hover:text-brand-gold' : 'text-zinc-400 hover:text-white'}`}>
           <X size={24} />
         </button>
       </header>
@@ -190,10 +190,11 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
           { id: 'semana', label: t.statsWeek },
           { id: 'mes', label: t.statsMonth },
           { id: 'total', label: t.statsTotal },
-          { id: 'cost', label: t.statsCost }
+          { id: 'cost', label: t.statsCostShort, title: t.statsCost }
         ].map(tab => (
           <button
             key={tab.id}
+            aria-pressed={range === tab.id} title={tab.title}
             onClick={() => setRange(tab.id)}
             className={`flex-1 py-2 text-sm font-bold transition-all rounded-lg ${isCatrina ? 'jukebox-stat-tab' : ''} ${
               range === tab.id
@@ -239,6 +240,7 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
           </>
         )}
       </main>
+    </div>
     </div>
   );
 }

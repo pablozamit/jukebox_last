@@ -1,0 +1,35 @@
+.meet-wheel,.meet-note{position:fixed;z-index:5;text-align:center;touch-action:manipulation}
+body.active :is(.meet-wheel,.meet-note),body:has(dialog[open]) :is(.meet-wheel,.meet-note){display:none}
+.meet-wheel{left:0;top:0;width:min(298px,calc(100vw - 16px));pointer-events:none;filter:drop-shadow(0 6px 12px #08040990)}
+.meet-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:3px}
+.meet-actions button span{max-width:100%;white-space:normal;line-height:16px;padding:2px 3px;font-size:clamp(10px,3vw,11px)}
+.meet-actions button{min-width:0}
+.meet-actions button{pointer-events:auto;border:0;padding:0;box-shadow:none;background:none;display:grid;justify-items:center;gap:4px;backdrop-filter:none;--ink:var(--gold)}
+.meet-actions button:first-child,.meet-actions button:last-child{margin-top:30px}
+.meet-actions button[data-action=pool]{--ink:var(--jade)}
+.meet-actions button[data-action=foosball]{--ink:#ffb494}
+.meet-actions button[data-action=drink]{--ink:#fcb7d6}
+.meet-actions i{display:grid;place-items:center;width:clamp(50px,14vw,56px);aspect-ratio:1;border-radius:50%;border:1.5px solid currentColor;color:var(--ink);background:linear-gradient(160deg,#352730,#100f17 82%);box-shadow:0 0 0 3px #110c14ac,inset 0 0 0 4px #ffffff09}
+.meet-actions button:is(:hover,:active,:focus-visible) i{background:var(--ink);color:#17131a}
+.meet-wheel svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.meet-actions span{font-size:12px;white-space:nowrap;line-height:20px;letter-spacing:0;border-radius:12px;padding:0 6px;color:#fff4db;background:#100e16f5}
+body:has(.meet-wheel:not([hidden])) :is(#interact,#jukeboxNotes){visibility:hidden}
+body:has(.meet-note:not([hidden])) #table-price{visibility:hidden}
+.meet-name{transform:translateX(var(--shift));display:inline-flex;align-items:center;max-width:51%;gap:8px;min-height:36px;margin-top:3px;padding:5px 10px 5px 14px;background:#19111bf7;border:1px solid #ffd59399;color:var(--gold)}
+.meet-name strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meet-name svg{width:17px;height:17px;flex-shrink:0}
+.meet-note{top:max(86px,calc(env(safe-area-inset-top) + 72px));left:50%;transform:translateX(-50%);width:min(322px,94vw);padding:14px 36px 14px 20px;box-shadow:0 6px 16px #0e04135c;border-radius:22px;border:1px solid #ffca848f;background:linear-gradient(135deg,#26181df7,#100f18fa);color:var(--gold);overflow-wrap:anywhere}
+.meet-note span{display:block;color:#fffaee;font-size:16px;margin:3px 0}
+.meet-note div{display:flex;justify-content:center;gap:8px;margin-right:-16px}
+.meet-note div:not(:empty){margin-top:12px}
+.meet-note button{min-height:42px;padding:0 15px}
+.meet-note .yes{background:var(--jade);color:#132827}
+.meet-note .meet-x{position:absolute;top:0;right:0;width:40px;padding:0;border:none;background:none;font-size:20px;box-shadow:none;backdrop-filter:none}
+@media (max-width:350px){.meet-actions span{font-size:11px;padding:0 4px}}
+@media (prefers-reduced-motion:no-preference){
+ .meet-actions button{animation:meet-pop .2s ease-out backwards}
+ .meet-actions button:nth-child(2){animation-delay:.03s}
+ .meet-actions button:nth-child(3){animation-delay:.06s}
+ .meet-actions button:nth-child(4){animation-delay:.09s}
+ @keyframes meet-pop{from{transform:translateY(25px) scale(.65);opacity:0}}
+}

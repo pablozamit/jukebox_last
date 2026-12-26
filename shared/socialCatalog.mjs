@@ -3,6 +3,19 @@ const item = (id, category, es, en, color, style, price = 0, achievement = null)
   source: achievement ? 'achievement' : price ? 'shop' : 'starter', active: true,
 });
 
+const look = (style, es, en, color, price, trim, trousers, footwear) => ({
+  ...item('look-' + style, 'top', es, en, color, style, price),
+  catalogVersion: 2, trim, trousers, footwear,
+});
+const gear = (style, es, en, color, price) => ({
+  ...item('gear-' + style, 'accessory', es, en, color, style, price), catalogVersion: 2,
+});
+
+const dress = (style, es, en, color, price, trim, trousers, footwear, cut) => ({
+  ...look(style, es, en, color, price, trim, trousers, footwear), cut, collection: 'divas',
+});
+const finery = (...args) => ({ ...gear(...args), collection: 'divas' });
+
 export const SOCIAL_CATALOG = Object.freeze([
   item('tee-cream', 'top', 'Camiseta crema', 'Cream tee', '#e9dec5', 'tee'),
   item('tee-teal', 'top', 'Camiseta petróleo', 'Teal tee', '#276d70', 'tee'),
@@ -41,6 +54,47 @@ export const SOCIAL_CATALOG = Object.freeze([
   item('tee-catrina', 'top', 'Camiseta La Catrina', 'La Catrina tee', '#335f51', 'star', 0, 'loyal'),
   item('cap-sunrise', 'accessory', 'Gorra amanecer', 'Sunrise cap', '#d4884e', 'cap', 0, 'early_bird'),
   item('moon', 'accessory', 'Luna', 'Moon', '#b7afdc', 'moon', 0, 'night_owl'),
+  // Coordinated outfits keep any separately chosen trousers and shoes.
+  look('mariner', 'Marinero', 'Sailor', '#173664', 30, '#ff6347', '#eee2bf', '#ae3737'),
+  look('bowling', 'Bolos retro', 'Bowling club', '#41bfaa', 60, '#fff0bd', '#243346', '#fff0bd'),
+  look('bolt', 'Alto voltaje', 'High voltage', '#872647', 90, '#ffda59', '#272037', '#f7af35'),
+  look('eight', 'Bola 8', 'Eight ball', '#187759', 125, '#ffda88', '#181d24', '#fcf2d9'),
+  look('sunset', 'Atardecer synth', 'Synth sunset', '#3a2363', 175, '#ff5382', '#291e4c', '#26dfec'),
+  look('rider', 'Motorista', 'Road rebel', '#242431', 225, '#e34b38', '#363948', '#a93028'),
+  look('bones', 'Esqueleto', 'Skeleton', '#161829', 300, '#dcffce', '#222137', '#dcffce'),
+  look('blaze', 'Llamas', 'Wildfire', '#381733', 400, '#ff6b22', '#251927', '#ffa11f'),
+  look('charro', 'Mariachi', 'Mariachi', '#12282e', 550, '#ffcf62', '#13272c', '#b43340'),
+  look('encore', 'Disco de oro', 'Gold record', '#d09021', 700, '#fff3a8', '#351b3d', '#ffed81'),
+  gear('bandana', 'Bandana rock', 'Rock bandana', '#db3946', 20),
+  gear('shades', 'Gafas turquesa', 'Turquoise shades', '#40e3dd', 45),
+  gear('beanie', 'Gorro de lana', 'Knit beanie', '#f39b31', 75),
+  gear('western', 'Sombrero vaquero', 'Cowboy hat', '#bc7240', 110),
+  gear('phones', 'Cascos de DJ', 'DJ headphones', '#4ee0bf', 150),
+  gear('roses', 'Diadema de rosas', 'Rose garland', '#fa476c', 200),
+  gear('visor', 'Visor láser', 'Laser visor', '#fe57c8', 250),
+  gear('topper', 'Chistera', 'Top hat', '#63468e', 350),
+  gear('horns', 'Cuernos de diablo', 'Devil horns', '#ff4632', 450),
+  gear('crown', 'Corona de DJ', 'DJ crown', '#ffc742', 750),
+  dress('daisy', 'Vestido de margaritas', 'Daisy dress', '#3379bc', 35, '#ffdc69', '#387fce', '#fff1be', 'flare'),
+  dress('swing', 'Vestido rockabilly', 'Rockabilly dress', '#c8173e', 70, '#fff3df', '#c8173e', '#301a2e', 'flare'),
+  dress('punk', 'Falda punk', 'Punk plaid', '#211e2c', 115, '#ff567c', '#bf2345', '#221e2a', 'pleats'),
+  dress('ballet', 'Bailarina', 'Ballerina', '#9c70d0', 145, '#fcd4fc', '#be91ef', '#e3bdf9', 'tutu'),
+  dress('rodeo', 'Vaquera western', 'Rodeo denim', '#40769a', 190, '#ff91be', '#223856', '#b86a42', 'jacket'),
+  dress('mirror', 'Mono de lentejuelas', 'Disco jumpsuit', '#525384', 245, '#9ef8ff', '#50588a', '#d2fbff', 'flares'),
+  dress('goth', 'Dama gótica', 'Gothic lace', '#201c30', 325, '#bc85ff', '#261c39', '#170f29', 'lace'),
+  dress('rumba', 'Vestido de rumba', 'Rumba dress', '#01847e', 420, '#ffb444', '#009990', '#f34a43', 'ruffles'),
+  dress('nova', 'Noche estrellada', 'Starry night', '#2c286e', 590, '#ffe2a0', '#323289', '#ffd69a', 'gown'),
+  dress('reina', 'Reina Catrina', 'Catrina queen', '#201429', 800, '#ffb931', '#281733', '#cf2351', 'fiesta'),
+  finery('ribbon', 'Lazo cereza', 'Cherry bow', '#ff3153', 15),
+  finery('hearts', 'Gafas de corazón', 'Heart shades', '#ff497d', 40),
+  finery('kitty', 'Orejas de gata', 'Cat ears', '#f97ebc', 65),
+  finery('pearls', 'Diadema de perlas', 'Pearl headband', '#fff5db', 95),
+  finery('cowgirl', 'Sombrero rosa', 'Pink cowgirl hat', '#ff65ad', 135),
+  finery('buns', 'Moñitos de neón', 'Neon space buns', '#53f3ef', 180),
+  finery('fascinator', 'Tocado burdeos', 'Burgundy fascinator', '#a42051', 235),
+  finery('hibiscus', 'Flor de flamenca', 'Flamenco flower', '#ff463f', 285),
+  finery('luna', 'Tiara lunar', 'Moon tiara', '#ffdc75', 390),
+  finery('calaca', 'Pamela Catrina', 'Catrina hat', '#ea2263', 650),
 ]);
 export const CATALOG_BY_ID = Object.fromEntries(SOCIAL_CATALOG.map(entry => [entry.id, entry]));
 export const STARTER_IDS = SOCIAL_CATALOG.filter(entry => entry.source === 'starter').map(entry => entry.id);

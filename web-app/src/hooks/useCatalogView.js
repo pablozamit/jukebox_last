@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { searchMusic } from '../musicTools.mjs';
 import { CATALOG_PAGE_SIZE } from '../constants';
 
 export function useCatalogView({ catalog, activeQueue, favorites, userProposals, userVotes }) {
@@ -13,7 +14,7 @@ export function useCatalogView({ catalog, activeQueue, favorites, userProposals,
       firstVotedAt: activeQueue[song.id]?.firstVotedAt || null,
       proposerName: activeQueue[song.id]?.proposerName || null
     }))
-    .filter(song => song.available !== false), [catalog, activeQueue]);
+    .filter(song => !song.blocked && (song.available !== false || song.votes > 0)), [catalog, activeQueue]);
 
   const queueSongs = useMemo(() => mergedSongs
     .filter(song => song.votes > 0)
@@ -22,15 +23,14 @@ export function useCatalogView({ catalog, activeQueue, favorites, userProposals,
       return (a.firstVotedAt || 0) - (b.firstVotedAt || 0);
     }), [mergedSongs]);
 
-  const filteredCatalog = useMemo(() => mergedSongs
+  const filteredCatalog = useMemo(() => searchMusic(mergedSongs
     .filter(song => song.votes === 0)
-    .filter(song => song.title.toLowerCase().includes(searchTerm.toLowerCase()))
     .filter(song => {
       if (catalogFilter === 'favorites') return favorites.includes(song.id);
       if (catalogFilter === 'mine') return userProposals.includes(song.id) || userVotes.includes(song.id);
       return true;
     })
-    .sort((a, b) => a.title.localeCompare(b.title)), [mergedSongs, searchTerm, catalogFilter, favorites, userProposals, userVotes]);
+    .sort((a, b) => a.title.localeCompare(b.title)),searchTerm), [mergedSongs, searchTerm, catalogFilter, favorites, userProposals, userVotes]);
 
   const visibleCatalog = filteredCatalog.slice(0, visibleCount);
 
@@ -50,3 +50,4 @@ export function useCatalogView({ catalog, activeQueue, favorites, userProposals,
     topSongId,
   };
 }
+

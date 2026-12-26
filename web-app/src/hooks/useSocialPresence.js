@@ -113,6 +113,8 @@ export function useSocialPresence({ userId, isRegistered, expanded, getServerTim
   const currentPresence = useMemo(() => presence.filter(person => isPresenceCurrent(person, socialNow)).map(person => isActivityCurrent(person.activity, socialNow) ? person : { ...person, activity: null }), [presence, socialNow]);
   const ownPresence = currentPresence.find(person => person.uid === userId && person.version === profile?.version);
   const isVisible = Boolean(profile?.visible && ownPresence);
+  const expired = !!profile?.visible && !ownPresence && presence.some(person =>
+    person.uid === userId && person.version === profile.version && !isPresenceCurrent(person, socialNow));
 
   useEffect(() => {
     if (!userId || !shouldHeartbeat({ isRegistered, visible: isVisible, profileVersion: profile?.version, activeVersion: versionRef.current, documentHidden: document.hidden })) return undefined;
@@ -160,7 +162,7 @@ export function useSocialPresence({ userId, isRegistered, expanded, getServerTim
   const people = useMemo(() => currentPresence.filter(person => person.uid !== userId), [currentPresence, userId]);
   const count = useMemo(() => visibleCount(summary, socialNow), [summary, socialNow]);
   const currentInvitations = useMemo(() => invitations.filter(invitation => isInvitationCurrent(invitation, socialNow)), [invitations, socialNow]);
-  return { profile, people, presence: currentPresence, isVisible, count, invitations: currentInvitations, blockedIds, stale, error, refresh, show, hide, act };
+  return { profile, people, presence: currentPresence, isVisible, expired, count, invitations: currentInvitations, blockedIds, stale, error, refresh, show, hide, act };
 }
 
 function invitationTime(value) {

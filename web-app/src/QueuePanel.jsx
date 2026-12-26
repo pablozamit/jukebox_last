@@ -41,7 +41,7 @@ export default function QueuePanel({
           <span className={`text-[10px] font-bold uppercase tracking-[0.2em] ${isCatrina ? 'text-brand-gold' : 'text-brand-neon-purple'}`}>{t.nextInQueue}</span>
           <div className="flex items-center gap-1.5">
             <Users size={14} className={isCatrina ? 'text-brand-gold' : 'text-brand-neon-purple'} />
-            <span className={`text-[10px] font-bold ${isCatrina ? 'text-brand-gold/50' : 'text-brand-neon-purple/70'}`}>{activeUsersCount}</span>
+            <span className={`text-[10px] font-bold ${isCatrina ? 'text-brand-gold/50' : 'text-brand-neon-purple/70'}`}>{activeUsersCount} {t.tonight}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -97,10 +97,10 @@ export default function QueuePanel({
 
                 {(hasVoted || hasProposed) && (
                   <button
-                    onClick={() => onRemoveAction(song.id)}
+                    onClick={() => onRemoveAction(song.id, hasVoted ? 'unvote' : 'withdraw')}
                     className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
-                    title={t.removeFromQueue}
-                    aria-label={t.removeFromQueue}
+                    title={hasVoted ? t.removeVote : t.removeFromQueue}
+                    aria-label={hasVoted ? t.removeVote : t.removeFromQueue}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -108,11 +108,11 @@ export default function QueuePanel({
 
                 <button
                   ref={(node) => node ? voteButtonRefs.current.set(song.id, node) : voteButtonRefs.current.delete(song.id)}
-                  onClick={() => handleVote(song)}
-                  disabled={isNowPlaying || limitReached || !isBridgeActive || isCoolingDown}
-                  className={`jukebox-btn-vote ${lastVotedSongId === song.id ? 'vote-pop' : ''} ${isNowPlaying || !isBridgeActive || isCoolingDown || limitReached ? 'jukebox-btn-vote-disabled' : 'jukebox-btn-vote-active'}`}
+                  onClick={() => handleVote(song, true)}
+                  disabled={hasVoted || isNowPlaying || limitReached || !isBridgeActive || isCoolingDown}
+                  className={`jukebox-btn-vote ${lastVotedSongId === song.id ? 'vote-pop' : ''} ${hasVoted || isNowPlaying || !isBridgeActive || isCoolingDown || limitReached ? 'jukebox-btn-vote-disabled' : 'jukebox-btn-vote-active'}`}
                 >
-                  {isNowPlaying
+                  {hasVoted ? t.votedByYou : isNowPlaying
                     ? t.nowPlayingBtn
                     : isCoolingDown
                       ? `${minutesLeft} ${t.cooldown}`

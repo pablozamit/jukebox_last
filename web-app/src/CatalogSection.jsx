@@ -6,9 +6,7 @@ import { CATALOG_PAGE_SIZE } from './constants';
 import { useToast } from './Toast';
 import { SectionHeader } from './Ornaments';
 
-const validateYoutubeUrl = (url) => {
-  return /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/.test(url);
-};
+import { youtubeVideo } from './suggestions.mjs';
 
 export default function CatalogSection({
   isCatrina,
@@ -38,13 +36,14 @@ export default function CatalogSection({
   const [suggestTitle, setSuggestTitle] = useState('');
   const [suggestYoutubeUrl, setSuggestYoutubeUrl] = useState('');
 
+  const videoUrl = youtubeVideo(suggestYoutubeUrl);
+  const titleToSuggest = (suggestTitle || searchTerm).trim().slice(0, 240);
   const handleSuggest = async () => {
-    const titleToSuggest = suggestTitle || searchTerm;
-    if (!titleToSuggest || !userId || !validateYoutubeUrl(suggestYoutubeUrl)) return;
+    if (!titleToSuggest || !userId || !videoUrl) return;
     try {
       await addDoc(collection(db, 'suggestions'), {
         title: titleToSuggest,
-        youtubeUrl: suggestYoutubeUrl,
+        youtubeUrl: videoUrl,
         timestamp: new Date().getTime(),
         userId
       });
@@ -100,6 +99,7 @@ export default function CatalogSection({
               <input
                 type="text"
                 placeholder={t.suggestSongPlaceholder}
+                maxLength={240}
                 value={suggestTitle || searchTerm}
                 onChange={(e) => setSuggestTitle(e.target.value)}
                 className={isCatrina ? 'jukebox-input' : 'w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white text-sm focus:border-brand-neon-purple focus:outline-none transition-all'}
@@ -108,11 +108,12 @@ export default function CatalogSection({
                 <input
                   type="text"
                   placeholder={t.suggestYoutubeUrlPlaceholder}
+                  maxLength={2048}
                   value={suggestYoutubeUrl}
                   onChange={(e) => setSuggestYoutubeUrl(e.target.value)}
                   className={isCatrina ? 'jukebox-input pr-10' : 'w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 pr-10 text-white text-sm focus:border-brand-neon-purple focus:outline-none transition-all'}
                 />
-                {validateYoutubeUrl(suggestYoutubeUrl) && (
+                {videoUrl && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-neon-green">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                   </div>
@@ -120,7 +121,7 @@ export default function CatalogSection({
               </div>
 
               <button
-                onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(suggestTitle || searchTerm)} videoclip`, '_blank')}
+                onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(suggestTitle || searchTerm)} videoclip`, '_blank', 'noopener,noreferrer')}
                 className={`w-full py-2 border rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${isCatrina ? 'border-brand-gold/25 text-brand-gold hover:bg-brand-gold/8' : 'border-brand-gold/30 text-brand-gold hover:bg-brand-gold/10'}`}
               >
                 <Search size={14} />
@@ -130,11 +131,11 @@ export default function CatalogSection({
 
             <button
               onClick={handleSuggest}
-              disabled={!isBridgeActive || !validateYoutubeUrl(suggestYoutubeUrl)}
+              disabled={!isBridgeActive || !titleToSuggest || !videoUrl}
               className={`w-full py-4 rounded-xl font-bold transition-all ${
                 suggested
                   ? 'bg-brand-neon-green/20 text-brand-neon-green'
-                  : !isBridgeActive || !validateYoutubeUrl(suggestYoutubeUrl)
+                  : !isBridgeActive || !titleToSuggest || !videoUrl
                     ? 'bg-zinc-800 text-zinc-600 cursor-not-allowed'
                     : isCatrina
                       ? 'jukebox-btn-primary'
