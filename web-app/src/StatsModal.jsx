@@ -1,16 +1,53 @@
 import { useState, useEffect } from 'react';
-import { BarChart3, X, Disc3, Flame } from 'lucide-react';
+import { choices } from '../../shared/reactions.mjs'
+import { displayTrack } from '../estudio/tracks.mjs'
+import './hits.css'
+import { ChevronLeft, BarChart3, X, Disc3, Flame } from 'lucide-react';
 import { collection, doc, getDoc } from 'firebase/firestore';
 import { useSocialDialogFocus } from './hooks/useSocialDialogFocus';
 import { db } from './firebase';
 
-export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextClass, getServerTime }) {
+function Hits({reactions,lang,back,close,t}){
+  const tr=(es,en)=>lang==='en'?en:es
+  const {rows,error,cached,loading}=reactions
+  return <>
+    <header className="hit-head">
+      <button onClick={back}><ChevronLeft size={17}/>{tr('Estadísticas','Stats')}</button>
+      {!error&&!loading&&!cached&&<span className="hit-live">{tr('En directo','Live')}</span>}
+      <button className="px-2" aria-label={t.statsClose} onClick={close}><X size={23}/></button>
+    </header>
+    <main className="hit-list">
+      <h2>{tr('Temazos de la noche','Tonight’s top hits')}</h2>
+      <p>{tr('Una reacción por DJ y canción. Puedes cambiar de emoji sin gastar votos.',
+        'One reaction per DJ per track. Change your emoji without spending votes.')}</p>
+      {cached&&<p role="status">{tr('Reconectando…','Reconnecting…')}</p>}
+      {rows.length?<ol>{rows.slice(0,10).map(row=>{
+        const {song,artist}=displayTrack(row)
+        return <li key={row.id}>
+          <span className="hit-num">{row.rank}</span>
+          <div className="hit-info"><strong title={song}>{song}</strong><small>{artist}</small>
+            <div className="hit-icons">{choices.map(([kind,emoji,es,en])=>row.counts[kind]>0?
+              <span key={kind} aria-label={tr(es,en)+' '+row.counts[kind]}>{emoji} {row.counts[kind]}</span>:null)}</div>
+          </div>
+          <b className="hit-total" aria-label={row.total+tr(' reacciones',' reactions')}>{row.total}</b>
+        </li>
+      })}</ol>:<div className="hit-empty"><Disc3 size={48}/>
+        {loading?tr('Cargando…','Loading…'):error?tr('Clasificación no disponible','Leaderboard unavailable'):
+          !cached&&tr('Abre la jukebox y reacciona al tema que suena para estrenar la lista.','Open the jukebox and react to the current track to start the chart.')}
+      </div>}
+    </main>
+  </>
+}
+
+export default function StatsModal({ lang,initialHits,reactions,onClose, t, catalog, isCatrina, mainTextClass, getServerTime }) {
+  const [hits,setHits]=useState(initialHits)
   const dialogRef = useSocialDialogFocus(onClose);
   const [range, setRange] = useState('hoy');
   const [data, setData] = useState({ plays: {}, votes: {}, time: {}, playsTotal: {}, votesTotal: {} });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if(hits)return
     let active = true;
     const fetchStats = async () => {
       setLoading(true);
@@ -61,7 +98,7 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
     };
     fetchStats();
     return () => { active = false; };
-  }, [range, getServerTime]);
+  }, [hits, range, getServerTime]);
 
   const renderTopList = (statsMap, title) => {
     const sorted = Object.entries(statsMap)
@@ -174,11 +211,13 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
   return (
     <div className="stats-shade" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t.statsTitle} className={`venue-stats fixed inset-0 z-[110] flex flex-col ${isCatrina ? 'bg-[#0f0d0a]' : 'bg-zinc-950'}`}>
+      {hits?<Hits reactions={reactions} lang={lang} back={()=>setHits(false)} close={onClose} t={t}/>:<>
       <header className={`p-4 border-b flex items-center justify-between ${isCatrina ? 'border-brand-gold/10' : 'border-brand-gold/20'}`}>
         <h2 className="text-xl font-bold text-brand-gold flex items-center gap-2">
           <BarChart3 />
-          {t.statsTitle}
+          {reactions?(lang==='en'?'Stats':'Estadísticas'):t.statsTitle}
         </h2>
+        {reactions&&<button className="hits-link" onClick={()=>setHits(true)}><Flame size={15}/>{lang==='en'?'Top hits':'Temazos'}</button>}
         <button aria-label={t.statsClose} onClick={onClose} className={`p-2 transition-colors ${isCatrina ? 'text-brand-gold/40 hover:text-brand-gold' : 'text-zinc-400 hover:text-white'}`}>
           <X size={24} />
         </button>
@@ -240,6 +279,7 @@ export default function StatsModal({ onClose, t, catalog, isCatrina, mainTextCla
           </>
         )}
       </main>
+      </>}
     </div>
     </div>
   );

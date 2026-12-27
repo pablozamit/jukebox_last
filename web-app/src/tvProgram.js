@@ -1,5 +1,7 @@
 import { alias, closeRace, planPass, activePortrait, portraitSeconds } from './tvRotation.mjs'
 import { loopSeconds } from './tvStory.mjs'
+import {choices} from '../../shared/reactions.mjs'
+import {displayTrack} from '../estudio/tracks.mjs'
 import { demo } from './tvDemo'
 import './tvProgram.css'
 import {tardeoSlot,showTardeo} from './tvTardeo.mjs'
@@ -49,6 +51,15 @@ function graphic(en,pass,data,t) {
       record:vinyl(pass.leader,board[0].points+tr(' puntos',' points'),tr('DJ de la noche','DJ of the night')),
       copy:tr('Gana 10 puntos cuando suene tu propuesta.','Earn 10 points when your request plays.')}
   }
+  if(pass.kind==='ranking'&&t>=loopSeconds/2&&data.hits?.length){
+    return {title:tr('Temazos de la noche','Tonight’s top hits'),
+      copy:tr('Reacciona al tema que suena. No gastas votos.','React to the song playing now. It costs no votes.'),
+      rows:data.hits.slice(0,3).map(row=>{
+        const {artist,song}=displayTrack(row)
+        return {key:'hit:'+row.id,name:song,sub:artist,value:row.total,index:row.rank,hot:row.rank===1,
+          unit:row.total===1?tr('reacción','reaction'):tr('reacciones','reactions')}
+      })}
+  }
   if(['ranking','leader','closing'].includes(pass.kind)&&board.length){
     const closing=pass.kind==='closing'
     return {title:closing?tr('Última ronda de DJs','Last call for DJs'):tr('DJs de la noche','Tonight’s DJs'),
@@ -61,9 +72,10 @@ function graphic(en,pass,data,t) {
   if(['playing','credit'].includes(pass.kind)&&playing){
     const credit=pass.kind==='credit'&&pass.award.songId===playing.id&&pass.playing.startedAt===playing.startedAt
     const name=credit?alias(pass.award.name):''
+    const reactions=choices.filter(([kind])=>data.counts?.[kind]).map(([kind,emoji])=>emoji+' '+data.counts[kind]).join('   ')
     return {title:tr('Ahora suena','Now playing'),
       record:vinyl(playing.song,playing.artist,name?tr('A propuesta de ','Requested by ')+name:'La Catrina'),
-      copy:name?name+tr(' suma 10 puntos de DJ.',' earns 10 DJ points.'):request}
+      copy:reactions&&(!name||step>0)?reactions:name?name+tr(' suma 10 puntos de DJ.',' earns 10 DJ points.'):request}
   }
   if(!pass.rotation.queue)return neutral
   if(songs.length && (['duel','queue'].includes(pass.kind)||songs.length>1)){

@@ -39,6 +39,9 @@ import {
   CATALOG_PAGE_SIZE,
 } from './constants';
 
+import {useReactions} from './useReactions'
+import {choices} from '../../shared/reactions.mjs'
+
 const Profile = lazy(() => import('./Profile'));
 const StatsModal = lazy(() => import('./StatsModal'));
 const SocialMapPanel = lazy(() => import('./SocialMapPanel'));
@@ -115,6 +118,7 @@ export default function App({ Venue = null }) {
   const currentTimestamp = currentTime;
   const connection=bridgeState(nowPlaying?.lastActive,getServerTime(),online)
   const isBridgeActive=connection==='live'
+  const reactions=useReactions(!needsName&&userData?userId:null,nowPlaying,isBridgeActive,getServerTime())
 
   const {
     discRef,
@@ -488,7 +492,7 @@ export default function App({ Venue = null }) {
         login={!isRegistered?()=>{setAuthMode('login');setShowLogin(true)}:null}/>}
       <LiveQuiz userId={userId} ready={!!(userId&&userData&&!needsName)} lang={lang} now={getServerTime}
         open={quizOpen} setOpen={setQuizOpen} reward={userData?.quizReward}/>
-      {Venue && <Venue leaderId={leaderId} catalogLoading={loading} fast={fast} needsName={needsName}
+      {Venue && <Venue reactions={reactions} onHits={()=>setShowStats('hits')} leaderId={leaderId} catalogLoading={loading} fast={fast} needsName={needsName}
         {...{ userId, userData, isRegistered, catalog, activeQueue, queueSongs, nowPlaying, isBridgeActive,
           cooldowns, delays, connection, online, catalogError, retryCatalog, favorites, userVotes, userProposals, getServerTime, lang, setLang,
           handleVote, handleRemoveAction, toggleFavorite }}
@@ -594,6 +598,24 @@ export default function App({ Venue = null }) {
           formatTime={formatTime}
           t={t}
         />
+        {(!Venue||fullJukebox==='classic')&&reactions.canReact&&(
+          <div className="flex items-center justify-center gap-1 my-3" role="group"
+            aria-label={lang==='en'?'React without spending votes':'Reacciona sin gastar votos'}>
+            {choices.map(([kind,emoji,es,en])=><button key={kind}
+              className="min-w-11 h-11 flex-1 max-w-20 rounded-xl border border-amber-100/20 text-amber-100 bg-zinc-900 aria-pressed:bg-teal-900 aria-pressed:border-teal-300"
+              aria-label={(lang==='en'?en:es)+' · '+(reactions.counts[kind]||0)}
+              aria-pressed={kind===reactions.selected} disabled={!!reactions.pending}
+              onClick={async()=>{
+                const status=await reactions.send(kind)
+                if(status===429)toast(lang==='en'?'Wait a few seconds to switch.':'Espera unos segundos para cambiar.')
+                else if(status&&status!==200)toast(lang==='en'?'Couldn’t send reaction.':'No se pudo enviar la reacción.','error')
+              }}>
+              {emoji} <span className="text-xs">{reactions.counts[kind]||''}</span>
+            </button>)}
+            <button className="px-2 h-11 rounded-xl bg-amber-100 text-zinc-900 text-xs font-bold"
+              onClick={()=>setShowStats('hits')}>{lang==='en'?'Top hits':'Temazos'}</button>
+          </div>
+        )}
 
         <TriviaGift userId={userId} t={t} lastTriviaAt={userData?.lastTriviaAt || null} isRegistered={isRegistered} getServerTime={getServerTime} />
 
@@ -753,7 +775,7 @@ export default function App({ Venue = null }) {
       {/* ===== STATS MODAL ===== */}
       {showStats && (
         <Suspense fallback={null}>
-          <StatsModal
+          <StatsModal lang={lang} reactions={reactions} initialHits={showStats==='hits'}
             onClose={() => setShowStats(false)}
             t={t}
             catalog={catalog}

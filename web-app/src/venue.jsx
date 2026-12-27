@@ -91,6 +91,18 @@ export function ConnectedRoom(props){
       .then(rows=>{if(!done)setIds(Object.fromEntries(rows))}).catch(()=>{})
     return ()=>{done=true}
   },[roster])
+  const [actors,setActors]=useState({})
+  useEffect(()=>{
+    let done=false
+    if(!userId||!playing||!start)return
+    const key=':'+playing+':'+start
+    const entries=Object.entries(ids).map(([id,uid])=>[id.replace(/^guest-/,''),uid])
+    visitorKey(userId).then(own=>Promise.all([...entries,[own,userId]].map(async ([hash,id])=>
+      [await visitorKey(hash+key),id]))).then(rows=>{
+      if(!done)setActors(Object.fromEntries(rows))
+    }).catch(()=>{})
+    return ()=>{done=true}
+  },[ids,userId,playing,start])
   const [guestLeader,setGuestLeader]=useState(null)
   useEffect(()=>{
     let done=false
@@ -132,6 +144,7 @@ export function ConnectedRoom(props){
       leaderId:social?.people?.some(p=>p.uid===props.leaderId)?props.leaderId:
         guestLeader?.id===props.leaderId?guestLeader?.publicId:null,
       djId:isBridgeActive&&samePlay(stage,playing,start)?ids[stage.id]:null,
+      reactions:props.reactions,actors,hits:props.onHits,
       tracks,playing,nowPlaying,connection:props.connection,delays:props.delays,
       lastRequest:userData?.lastRequestPlayed,catalogLoading:props.catalogLoading,
       catalogError:props.catalogError,online:props.online,retryCatalog:props.retryCatalog,isBridgeActive,now,showMusic,getServerTime,overlayOpen:props.overlayOpen||props.needsName,

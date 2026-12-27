@@ -384,3 +384,25 @@ html[data-jukebox-ui] .song-story img{-webkit-touch-callout:default;user-select:
 .song-story button:first-of-type:not([hidden]){position:absolute;top:7px;right:9px;color:#ffda99;background:none;font-size:26px}
 .song-story button+ a:not([hidden]){background:#8ee8d0}
 @media(max-height:680px){.song-story img:not([hidden]){height:48dvh}}
+
+#station .reactions:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) 1.65fr;gap:6px;margin:0 0 11px}
+#station .reactions button{height:44px;padding:0 3px;justify-content:center;gap:4px;background:#ffe5bd09;border:1px solid #ffce9136;border-radius:14px;touch-action:manipulation}
+#station .reactions [data-react] span{font:20px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif}
+#station .reactions b{font:650 13px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:0}
+#station .reactions b:empty{display:none}
+#station .reactions [aria-pressed=true]{color:#98ffdf;background:#17514a;border-color:#70ecd2}
+#station .reactions [aria-busy=true]{opacity:.64}
+#station .reactions .open-hits{color:#ffda90;font-size:12px;background:#ffc36312;border-color:#ffc36f59}
+#station .open-hits svg{width:17px}
+.reaction-float,.reaction-spark{pointer-events:none;position:fixed;z-index:5}
+.reaction-float{font-size:36px;filter:drop-shadow(0 3px 4px #130e14b0);animation:float-above 2.2s ease-out both}
+.reaction-spark{top:48%;height:11px;width:6px;border-radius:2px;opacity:.95}
+@keyframes float-above{0%{transform:translate(-50%,-45%) scale(.5);opacity:0}14%{opacity:1;transform:translate(-50%,-100%) scale(1.12)}72%{opacity:1}100%{transform:translate(-50%,-175%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.reaction-float{animation:none;transform:translate(-50%,-100%)}}
+@media(max-width:375px),(orientation:landscape) and (max-width:760px){
+  #station .reactions:not([hidden]){gap:4px;margin-bottom:7px}
+  #station .open-hits svg{display:none}
+  #station .reactions button{gap:2px}
+  #station .reactions b{font-size:11px}
+  #station .reactions [data-react] span{font-size:17px}
+}

@@ -10,6 +10,7 @@ import {machine} from './machine.js'
 import {triviaQuestions} from '../src/triviaQuestions.js'
 import {GUEST_MAX_PROPOSALS,GUEST_MAX_VOTES} from '../src/constants.js'
 import {meet} from './meet.js'
+import {reactions} from './reactions.js'
 import {crowd,television} from './guests.js'
 import {displayTrack,playback,restriction,trackAction} from './tracks.mjs'
 import {translate} from './locale.mjs'
@@ -59,6 +60,7 @@ const count=id=>(queue.get(id)||0)+(connected?0:Number(votes.has(id)))
 let mode='home',term='',open=true,quick=false
 const {group,cabinet,hero,refresh,equip,setPatch,walk,dock,danceAt,celebrate}=machine()
 const guests=connected?crowd(uid=>meeting.select(uid)):null
+const reactBar=connected?reactions({read:()=>live,hero,guests,icon,notify:msg=>night.notify(msg)}):null
 const tv=connected?television():null
 refresh(current)
 const navIcons=['entrance','pool','melody','tables','bar',connected?'stats':'mural','wc']
@@ -72,6 +74,7 @@ notes.onclick=()=>open?showList('search'):enter(true)
 el('stage').after(notes)
 const anchor=new T.Vector3(),eyeLocal=new T.Vector3()
 function positionNotes(camera){
+  reactBar?.position(camera)
   group.worldToLocal(eyeLocal.copy(camera.position))
   const docked=open&&!quick
   const away=eyeLocal.z<.38||eyeLocal.lengthSq()>68
@@ -134,6 +137,7 @@ const tour=attachStation({
     if(dirty)details.update(camera)
     const dropping=fans.tick(now)
     const moving=guests?.tick(now,camera,dirty,hero,arrivalYaw)
+    reactBar?.position(camera)
     meeting?.update(camera)
     return danceAt(now)||moving||dropping
   },
@@ -424,6 +428,7 @@ function home(){
   panel.innerHTML=`
     <h1>${t('¿Qué ponemos?')}</h1>
     <div class="now"><div class="vinyl"></div><div><small>SONANDO AHORA</small><strong></strong><div class="caption"></div></div><button id="guide-home">${t('Guía rápida')}</button></div>
+    ${connected?'<div class="reactions" role="group" hidden></div>':''}
     <div class="options">
     <button class="primary" data-tab="search">${icon('search')}${t(titles.search)}${icon('arrow')}</button>
     <button class="menu queue" data-tab="queue">${icon('queue')}${t(titles.queue)}<span></span></button>
@@ -431,6 +436,7 @@ function home(){
     <button class="menu" data-tab="song">${icon('song')}${t(titles.song)}</button>
     ${connected?'<button class="menu" id="missions"><span>✦</span>'+t('Misiones de la noche')+'<em>'+say('Hasta +14','Up to +14')+'</em></button><button class="menu" id="extras">'+icon('stats')+t('Actividad, trivia y más')+icon('arrow')+'</button>':''}
     </div>`
+  reactBar?.mount(panel)
   el('guide-home').onclick=basics.start
   if(connected)el('missions').onclick=()=>night.show()
   if(connected)el('extras').onclick=()=>live?.openFull()
@@ -439,6 +445,7 @@ function home(){
   panel.scrollTop=0
 }
 function updateNow(){
+  reactBar?.update(panel)
   panel.querySelector('strong').textContent=current.song
   panel.querySelector('.caption').textContent=current.artist
   const label=panel.querySelector('.now small')
@@ -772,6 +779,7 @@ if(connected){
     refresh(track);tv.update(track,progress)
     guests.sync(next,playing);equip(next.equipped)
     celebrate(next.ownLeader,playing&&requestStatus(next)?.type==='playing')
+    reactBar.sync(playing&&requestStatus(next)?.type==='playing')
     meeting.sync(old)
     if(open)guests.dock()
     setPatch(next.backPatch,()=>tour.invalidate())

@@ -188,7 +188,7 @@ module.exports=async function night(req,res){
   const at=Date.now()
   const action=req.body?.action
   const isQuiz=['quiz-open','quiz-answer','quiz-close'].includes(action)
-  if(!isQuiz&&!['moderate','clock','start','check','poster','hit','hood-hit','hood-note','tv','stage','summary',...Object.keys(reports)].includes(action))return res.status(400).end()
+  if(!isQuiz&&!['react','moderate','clock','start','check','poster','hit','hood-hit','hood-note','tv','stage','summary',...Object.keys(reports)].includes(action))return res.status(400).end()
   try{
     const lib=await import('../shared/night.mjs')
     const c=lib.calendar(at)
@@ -221,6 +221,11 @@ module.exports=async function night(req,res){
       return res.status(result.error||200).json(result)
     }
     const j=await judge()
+    if(action==='react'){
+      const {react}=require('../shared/reactions.cjs')
+      const result=await react({firestore,fields,pack,prefix:base.split('/v1/')[1],j,uid,at,night:c.night,body:req.body})
+      return res.status(result.status||200).json(result)
+    }
     if(isQuiz)return res.status(200).json(await quiz({firestore,fields,pack,token,j,uid,at,c,body:req.body}))
     if(action==='summary')return res.status(200).json(await summary(token,j,uid,c,lib))
     if(action==='tv'||action==='stage')return res.status(200).json(await tvEvents(j,at,action==='stage'))

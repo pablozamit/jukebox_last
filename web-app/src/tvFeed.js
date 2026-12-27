@@ -6,10 +6,11 @@ import { auth, db, IS_LOCAL_DEMO } from './firebase'
 import { currentSong, leaderboard, queue } from './tvRotation.mjs'
 
 import {eventClock} from './tvSecrets.mjs'
+import {tvReactions} from '../../shared/reactions.mjs'
 
 // A viewer on the bar PC lives for one song. The public /tv tab can stay open.
 export function tvFeed() {
-  let player, catalog, events={}, board=[], songs=[], listener, clockOffset=0
+  let reactions,player, catalog, events={}, board=[], songs=[], listener, clockOffset=0
   const started=Date.now()
   let quiz,rotation,audience=0
   let lastFetch=0, eventsReady=false, stopped=false
@@ -43,6 +44,7 @@ export function tvFeed() {
     if(!user || listener)return
     listener=true
     subscribe('rotation',doc(db,rotationPath),snap=>{rotation=readRotation(snap.data())})
+    subscribe('reactions',doc(db,'liveReactions/catrina'),snap=>{reactions=snap.data()})
     subscribe('player',doc(db,'state/nowPlaying'),snap=>{player=snap.data()})
     subscribe('board',doc(db,'leaderboard/noche'),snap=>{board=leaderboard(snap.data())})
     subscribe('queue',query(collection(db,'songs'),where('votes','>',0)),snap=>{
@@ -84,6 +86,7 @@ export function tvFeed() {
       const live=navigator.onLine && received.has('player') && now-player?.lastActive<300000
       const playing=live?currentSong(player,now):null
       return {live,playing,rotation,audience,board:live&&received.has('board')?board:[],
+        ...(live&&received.has('reactions')?tvReactions(reactions,player,now):{}),
         songs:live&&received.has('queue')?queue(songs,received.has('catalog')?catalog:null,playing?.id):[],
         award:events.award,mission:events.mission}
     }
