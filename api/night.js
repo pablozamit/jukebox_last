@@ -1,7 +1,6 @@
 // Node runtime. Only a scoped Firebase Auth session is used, never an Admin key.
 const {createHash}=require('node:crypto')
 const {quiz}=require('../shared/rockQuiz.cjs')
-const {tvSlot}=require('../shared/birthdaySlot.cjs')
 const base='https://firestore.googleapis.com/v1/projects/jukebox-catrinero/databases/(default)/documents'
 const json={'Content-Type':'application/json'}
 const key=()=>process.env.NIGHT_WEB_KEY
@@ -201,8 +200,6 @@ module.exports=async function night(req,res){
     const hoodPath='/nightWinners/hood:'+c.day
     const reply=obj=>res.status(200).json({...obj,entry,hoodEntry,day:c.day,night:c.night,now:Date.now()})
     if(action==='clock'){
-      const slot=tvSlot(at,entry,hoodEntry,req.headers?.['user-agent'])
-      if(slot)return res.status(200).json({now:at,entry:slot,hoodEntry,day:c.day,night:c.night})
       if(req.body.tvFrame==='flame-replay-22s'&&c.day==='2026-12-19')console.info('TV flame replay 22s')
       if(at>=entry+8500&&at<entry+21000){
         const winner=await firestore('/nightWinners/'+c.day,await judge())
