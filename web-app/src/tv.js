@@ -83,38 +83,25 @@ export async function startTV() {
   // Only a dedicated local WebView2 display waits for the TV controller.
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
-  // One manual draw announcement. Normal rotation always uses cue=auto.
+  // Single supervised draw. The viewer watchdog and the bridge enforce the off switch.
   if(host&&params.get('bridge')==='3'&&params.get('cue')==='map'&&
-    Date.now()>=Date.parse('2026-12-28T20:10:00+01:00')&&Date.now()<Date.parse('2026-12-28T20:23:00+01:00')){
-    const poster=new Image()
-    poster.src='/pool-draw-2812.png'
+    Date.now()>=Date.parse('2026-12-28T20:10:00+01:00')&&Date.now()<Date.parse('2026-12-28T20:26:00+01:00')){
+    const poster=document.createElement('img')
     poster.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#081717;cursor:none'
     poster.alt='Torneo de bola 8 · Sorteo en 10 minutos'
-    try{await poster.decode()}catch{host.postMessage('unavailable');return}
-    root.replaceChildren(poster)
-    let ready=false,begun=false,stopped=false
+    let begun=false
     host.addEventListener('message',e=>{
-      if(e.data!=='start'||!ready||begun||stopped)return
+      if(e.data!=='start'||begun||!poster.naturalWidth)return
       begun=true
       host.postMessage('program:pool-draw:60')
-      const start=performance.now()
-      let last=-500
-      function frame(){
-        if(stopped)return
-        const elapsed=performance.now()-start
-        if(elapsed-last>=300){host.postMessage('playing');last=elapsed}
-        if(elapsed<60400)requestAnimationFrame(frame)
-      }
-      frame()
+      host.postMessage('playing')
+      const ping=setInterval(()=>host.postMessage('playing'),320)
+      setTimeout(()=>clearInterval(ping),61000)
     })
-    onAuthStateChanged(auth,user=>{
-      if(!user)return
-      onSnapshot(doc(db,frequencyPath),{includeMetadataChanges:true},snap=>{
-        if(snap.metadata.fromCache||stopped)return
-        if(!readFrequency(snap)){stopped=true;host.postMessage('offline');return}
-        if(!ready){ready=true;host.postMessage('ready')}
-      },()=>host.postMessage('offline'))
-    })
+    poster.onload=()=>host.postMessage('ready')
+    poster.onerror=()=>host.postMessage('unavailable')
+    root.replaceChildren(poster)
+    poster.src='/pool-draw-2812.jpg'
     return
   }
 
