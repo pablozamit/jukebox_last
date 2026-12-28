@@ -123,7 +123,7 @@ export async function startTV() {
     poster.onload=()=>host.postMessage('ready')
     poster.onerror=()=>host.postMessage('unavailable')
     root.replaceChildren(poster)
-    poster.src='/pool-quarters-2812.jpg'
+    poster.src='/pool-quarters-2812.jpg?v=j1'
     return
   }
 
