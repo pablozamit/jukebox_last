@@ -473,19 +473,35 @@ function updateNow(){
   }
 
 }
+function librarySwitch(){
+  return '<div class="library-switch" role="group">'+
+    ['search','queue'].map(view=>'<button type="button" data-view="'+view+'" aria-controls="tracks" aria-pressed="'+(view===mode)+'">'+
+      icon(view)+'<span></span>'+(view==='queue'?'<b></b>':'')+'</button>').join('')+'</div>'
+}
 function showList(next,focusSearch=true){
   hold=false;dirty=false
   remember();receipt=null
+  el('query')?.blur()
   mode=next
   limit=places[next]?.limit||60
   panel.innerHTML=`
-    <div class="top"><button class="flat" id="back" aria-label="Volver a la jukebox">${icon('back')}</button><h2>${titles[mode]}</h2>
+    <div class="top"><button class="flat" id="back" aria-label="Volver a la jukebox">${icon('back')}</button>${mode==='search'||mode==='queue'?librarySwitch():'<h2>'+titles[mode]+'</h2>'}
     <button class="flat" id="close" aria-label="Volver al bar">${icon('close')}</button></div>
     ${mode==='search'?'<input id="query" type="search" enterkeyhint="search" aria-label="Buscar canción o artista" placeholder="Canción o artista" autocomplete="off" autocapitalize="none" spellcheck="false">':''}
     <div class="balance"></div>
     <div id="tracks"></div>
     <div id="notice" role="status"></div>`
   updateSearchLayout()
+  for(const button of panel.querySelectorAll('[data-view]')){
+    // Don't let input blur move the switch between pointerdown and click.
+    button.onpointerdown=e=>e.preventDefault()
+    button.onclick=()=>{
+      const view=button.dataset.view
+      if(view!==mode)showList(view)
+      else if(view==='search')el('query').focus({preventScroll:true})
+      else el('tracks').scrollTop=0
+    }
+  }
   el('back').onclick=()=>{
     if(quick)return explore()
     home()
@@ -519,7 +535,8 @@ function showList(next,focusSearch=true){
     else query.select()
   }else{
     el('close').onclick=explore
-    el('back').focus()
+    const target=panel.querySelector('[data-view=queue]')||el('back')
+    target.focus({preventScroll:true})
   }
   render()
   el('tracks').scrollTop=places[next]?.scroll||0
@@ -546,7 +563,13 @@ function render(message=''){
   if(hold){dirty=true;notice=message;return}
   dirty=false
   const list=el('tracks'),scroll=list.scrollTop,focus=document.activeElement?.id
-  panel.querySelector('h2').textContent=t(titles[mode])
+  const switcher=panel.querySelector('.library-switch')
+  if(switcher){
+    switcher.ariaLabel=say('Música','Music')
+    switcher.querySelector('[data-view=search] span').textContent=say('Buscar','Search')
+    switcher.querySelector('[data-view=queue] span').textContent=say('Cola','Queue')
+    switcher.querySelector('b').textContent=queue.size
+  }else panel.querySelector('h2').textContent=t(titles[mode])
   el('back').ariaLabel=t(quick?'Volver al bar':'Volver a la jukebox')
   el('close').ariaLabel=mode==='search'?say('Borrar búsqueda','Clear search'):t('Volver al bar')
   el('close').title=el('close').ariaLabel
@@ -598,7 +621,7 @@ function render(message=''){
     const rank=live&&queued&&rankInfo(live.order,id)
     div.querySelector('strong').textContent=(mode==='queue'&&rank?'#'+rank.position+'  ':'')+song
     div.querySelector('.caption').textContent=artist+(queue.has(id)?' · '+count(id)+' '+t(count(id)===1?'voto':'votos'):'')
-    if(live?.delays?.[id]>live.now)line(div.firstElementChild,say('En espera · Se conservan los votos','On hold · Votes kept'))
+    if(live&&live.delays?.[id]>live.now)line(div.firstElementChild,say('En espera · Se conservan los votos','On hold · Votes kept'))
     else if(rank&&proposed&&receipt!==id&&mode!=='song')line(div.firstElementChild,mode==='queue'?rankText(rank,en()).split(' · ')[1]:rankText(rank,en()))
     const heart=div.querySelector('.heart'),vote=div.querySelector('.vote')
     heart.id='heart'+id;vote.id='vote'+id
@@ -652,7 +675,7 @@ function render(message=''){
 const pending=new Set()
 async function submit(kind,id,from){
   if(pending.has(id)||!live)return
-  const revision=searchRevision
+  const revision=searchRevision,origin=mode
   receipt=null
   if(mode==='search'){savedSearches(live.session,term);el('query')?.blur()}
   pending.add(id)
@@ -661,9 +684,9 @@ async function submit(kind,id,from){
   try{result=await live.act(kind,id,from)}
   finally{
     pending.delete(id)
-    if(el('tracks')&&revision!==searchRevision){
+    if(el('tracks')&&(revision!==searchRevision||origin!==mode)){
       // Refresh the row without restoring a receipt from an earlier search.
-      render(notice)
+      render(result?notice:say('No se pudo confirmar. Revisa la cola.','Could not confirm. Check the queue.'))
     }else if(el('tracks')){
       const message={favorite:'Favoritas actualizadas',withdraw:'Propuesta retirada',unvote:'Voto retirado',proposal:'Añadida a la cola',vote:'Voto registrado'}
       if(result==='proposal')receipt=id
@@ -675,7 +698,7 @@ async function submit(kind,id,from){
 shortcut.onclick=()=>enter(true)
 let compactSearch=false
 function updateSearchLayout(){
-  const active=compactSearch&&open&&mode==='search'
+  const active=compactSearch&&open&&(mode==='search'||mode==='queue')
   document.documentElement.toggleAttribute('data-compact-search',active)
   if(connected)viewportHost.document.documentElement.toggleAttribute('data-compact-search',active)
 }
@@ -683,6 +706,7 @@ const stopViewport=watchViewport(viewportHost,({height,gap,compact})=>{
   document.documentElement.style.setProperty('--bar-keyboard',gap+'px')
   panel.style.setProperty('--keyboard',gap+'px')
   panel.style.setProperty('--visible',height+'px')
+  panel.toggleAttribute('data-short',height<350)
   compactSearch=compact
   updateSearchLayout()
 })

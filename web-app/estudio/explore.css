@@ -42,6 +42,43 @@ body:has(.venue-explore) :is(.social-dj-card,.social-wardrobe,.social-favorite-p
 .venue-full[data-panel="suggest"] section:has(>.jukebox-suggest-card)>:not(.jukebox-suggest-card){display:none}
 .venue-full .jukebox-suggest-card p{color:#d7be98}
 
+/* Search and queue share a stable header. Only tracks scroll. */
+#station .top:has(.library-switch){gap:4px;margin:0 0 10px}
+#station .library-switch{
+  display:grid;grid-template-columns:1fr 1fr;min-width:0;flex:1;
+  background:#0d0a0c99;border:1px solid #ffda9d38;padding:3px;border-radius:16px
+}
+#station .library-switch button{
+  margin:0;padding:0 4px;min-height:44px;min-width:0;gap:6px;justify-content:center;
+  border:none;border-radius:12px;background:none;color:#ffe0b6;font-size:14px;touch-action:manipulation
+}
+#station .library-switch svg{width:17px;height:17px}
+#station .library-switch b{
+  font:700 12px/20px 'Segoe UI',sans-serif;letter-spacing:0;border-radius:15px;
+  min-width:20px;padding:0 5px;background:#ffcd8129;font-variant-numeric:tabular-nums
+}
+#station .library-switch [aria-pressed=true]{color:#2c1908;background:linear-gradient(115deg,#ffe1ad,#ffc473)}
+#station .library-switch [aria-pressed=true] b{background:#5b2b0021}
+#station .library-switch button:focus-visible{outline:2px solid var(--jade);outline-offset:1px}
+#station .top:has(.library-switch) #back{min-width:44px;min-height:44px}
+#station:has(#tracks):has(.library-switch) #notice:empty{display:none}
+#station:has(.library-switch) #notice:not(:empty){max-height:calc(var(--visible,100dvh) * .27);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px) and (orientation:portrait){
+  body.active #station:has(#tracks):has(.library-switch){
+    --library-height:calc(var(--visible,100dvh) - max(82px,env(safe-area-inset-top) + 70px) - var(--bar-safe) - 60px);
+    height:var(--library-height);max-height:var(--library-height);
+    padding:12px 14px;overflow:hidden
+  }
+  #station:has(.library-switch) #tracks{flex:1;max-height:none;min-height:0}
+  #station:has(.library-switch) .track{padding-block:9px}
+  #station:has(.library-switch) .balance{margin:2px 0}
+}
+@media(max-width:380px){
+  #station .library-switch button{gap:4px}
+  #station .library-switch [data-view=queue] svg{display:none}
+}
+@media(max-width:340px){#station .library-switch svg{display:none}}
+
 /* Keyboard open or short phone viewport. Keep the search and navigation
    stationary while the results alone scroll, including in the 3D iframe. */
 :root[data-compact-search]{
@@ -54,10 +91,10 @@ body:has(.venue-explore) :is(.social-dj-card,.social-wardrobe,.social-favorite-p
 }
 [data-compact-search] body.active header{visibility:hidden}
 [data-compact-search] [data-toast="next-song"]{display:none}
-[data-compact-search] body.active #station:has(#query){
+[data-compact-search] body.active #station:has(#tracks):has(.library-switch){
   display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
-  grid-template-rows:44px auto minmax(0,1fr) auto;
-  grid-template-areas:"back input close" "balance balance balance" "list list list" "notice notice notice";
+  grid-template-rows:44px auto auto minmax(0,1fr) auto;
+  grid-template-areas:"back switch close" "input input input" "balance balance balance" "list list list" "notice notice notice";
   width:min(calc(100% - 16px),540px);max-width:none;transform:translateX(50%);
   right:50%;top:auto;bottom:calc(var(--keyboard,0px) + var(--search-footer));
   height:calc(var(--visible,100dvh) - var(--search-top) - var(--search-footer));
@@ -76,6 +113,24 @@ body:has(.venue-explore) :is(.social-dj-card,.social-wardrobe,.social-favorite-p
 [data-compact-search] #station .track :is(.heart,.vote){min-height:44px;min-width:44px}
 [data-compact-search] #station .track .vote{padding:8px;min-width:76px}
 [data-compact-search] #station #notice{grid-area:notice;margin:5px 6px 0}
+
+[data-compact-search] #station .library-switch{grid-area:switch;padding:0;border:0;border-radius:12px}
+[data-compact-search] #station .top:has(.library-switch){margin:0}
+[data-compact-search] #station .library-switch button{min-height:44px}
+[data-compact-search] #station:has(.library-switch) #query{margin-top:5px;height:42px}
+[data-compact-search] #station:has(.library-switch) .balance{margin:0}
+[data-compact-search] #station:has(.library-switch) #tracks{overflow-anchor:none}
+[data-compact-search] #station:has(.library-switch) .recents{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}
+[data-compact-search] #station:has(.library-switch) .recents button{flex:none}
+[data-compact-search] #station[data-short]:has(#query) .balance{display:none}
+[data-compact-search] body.active #station[data-short]:has(#query){
+  grid-template-columns:44px minmax(0,1fr) 44px auto;
+  grid-template-areas:"back input close switch" "balance balance balance balance" "list list list list" "notice notice notice notice"
+}
+[data-compact-search] #station[data-short]:has(#query) .library-switch{display:flex}
+[data-compact-search] #station[data-short]:has(#query) .library-switch [data-view=search]{display:none}
+[data-compact-search] #station[data-short]:has(#query) #query{margin:0}
+[data-compact-search] #station[data-short]:has(#query) .library-switch [data-view=queue]{padding:0 8px}
 
 [data-practice] button.venue-explore{display:none!important}
 body:has(.road-scene[open]) > :not(.road-scene,#stage){visibility:hidden!important}
