@@ -175,6 +175,22 @@ async function reportPool(user,j,uid,level,now,c){
   }
   throw Error('concurrent')
 }
+// The installed TV bridge polls every 120 s and can reserve two timed slots.
+// The first channel carries a quarter-final card only away from actual events.
+// Phone and TV game clocks always receive the original schedule.
+function poolSlot(at,entry,hoodEntry,viewer){
+  const first=Date.parse('2026-12-28T20:49:44+01:00')
+  const close=Date.parse('2026-12-29T01:30:00+01:00')
+  if(at<first-123000||at>=close)return 0
+  const k=(at-first)/120000
+  const slot=first+120000*(viewer?Math.round(k):Math.ceil(k+0.01))
+  if(slot<first||slot+15000>close)return 0
+  if(viewer&&(at<slot-30000||at>slot+36000))return 0
+  if(Math.abs(entry-slot)<145000||Math.abs(hoodEntry-slot)<98000||
+     [1800000,900000].some(lead=>Math.abs(close-lead-slot)<65000))return 0
+  return slot
+}
+
 module.exports=async function night(req,res){
   res.setHeader('Cache-Control','private, no-store')
   if(req.method!=='POST'){
@@ -200,6 +216,22 @@ module.exports=async function night(req,res){
     const hoodPath='/nightWinners/hood:'+c.day
     const reply=obj=>res.status(200).json({...obj,entry,hoodEntry,day:c.day,night:c.night,now:Date.now()})
     if(action==='clock'){
+      // Only dispatch to the Python TV controller. Web clients keep both real game times.
+      const controller=/^Python-urllib\//i.test(req.headers?.['user-agent']||'')
+      const viewer=req.body.tvFrame==='pool-quarters'
+      const slot=(controller||viewer)&&poolSlot(at,entry,hoodEntry,viewer)
+      if(slot){
+        try{
+          const config=await fetch(base+'/state/tv_pool_show',{cache:'no-store',signal:AbortSignal.timeout(1800)})
+          const settings=config.ok&&fields((await config.json()).fields)
+          if(settings.active===true&&settings.event==='quarters-2812'&&slot<settings.until){
+            if(viewer)return reply({quarters:slot})
+            return res.status(200).json({entry:slot,hoodEntry,now:Date.now(),night:c.night,day:c.day})
+          }
+        }catch{ /* Keep the ordinary event schedule if the board is unavailable. */ }
+      }
+
+
       if(req.body.tvFrame==='flame-replay-22s'&&c.day==='2026-12-19')console.info('TV flame replay 22s')
       if(at>=entry+8500&&at<entry+21000){
         const winner=await firestore('/nightWinners/'+c.day,await judge())

@@ -87,8 +87,16 @@ export async function startTV() {
   // This bridge loads manual map cues separately from automatic rotation.
   // A short-lived server marker selects the tournament only for its own slot.
   async function quarterSlot(){
-    if(!host||params.get('bridge')!=='3'||params.get('cue')!=='map'||
+    if(!host||params.get('bridge')!=='3'||!['flame','map'].includes(params.get('cue'))||
        Date.now()<Date.parse('2026-12-28T20:43:00+01:00')||Date.now()>=Date.parse('2026-12-29T01:30:00+01:00'))return false
+    if(params.get('cue')==='flame'){
+      try{
+        const r=await fetch('/api/night',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'clock',tvFrame:'pool-quarters'}),signal:AbortSignal.timeout(3200)})
+        return !!(r.ok&&(await r.json()).quarters)
+      }catch{return false}
+    }
+
     try{
       const response=await fetch('https://firestore.googleapis.com/v1/projects/jukebox-catrinero/databases/(default)/documents/state/tv_pool_show',
         {cache:'no-store',signal:AbortSignal.timeout(3500)})
