@@ -104,15 +104,15 @@ export async function startTV() {
     let begun=false
     try{
       const {draw}=await import('./poolBoard.js')
-      draw(shadow,slot.score)
+      draw(shadow,slot.score,slot.current)
       root.replaceChildren(board)
       await document.fonts.load('800 48px "Barlow Condensed"')
       const delay=slot.quarters-slot.now-2500
       if(delay>1000)setTimeout(async()=>{
         if(begun)return
         const update=await quarterSlot()
-        if(!begun&&update?.quarters===slot.quarters&&update.score!==slot.score){
-          try{ draw(shadow,update.score) }catch{ /* Keep the last valid draw. */ }
+        if(!begun&&update?.quarters===slot.quarters&&(update.score!==slot.score||update.current!==slot.current)){
+          try{ draw(shadow,update.score,update.current) }catch{ /* Keep the last valid draw. */ }
         }
       },delay)
     }catch{

@@ -1,10 +1,13 @@
-import {names as seeds,bracket} from './poolBracket.mjs'
+import {names as seeds,bracket,games} from './poolBracket.mjs'
 import skull from './tv-skull.svg'
 
 // Dynamic text comes exclusively from the validated seed list.
-export function draw(shadow, score){
+export function draw(shadow, score, current){
 const matches=bracket(score)
 const champion=matches[6].winner
+const active=matches[games.indexOf(current)]
+const live=active&&!active.winner&&active.players.every(Boolean)
+const caption=champion?'CAMPEÓN  ·  '+champion:live?'EN JUEGO  ·  '+active.players.join('  vs  '):'3 rondas  ·  Una sola partida por ronda'
 function summary(side){
  const {players,winner}=matches[4+side]
  const [a,b]=players
@@ -68,7 +71,7 @@ shadow.innerHTML=`<style>svg{display:block;width:100%;height:100%}text{font-fami
 </g>
 <g id="final"></g>
 <g text-anchor="middle">
-<text x="960" y="841" font-size="${champion ? 44 : 29}" class="s ${champion ? 'gold' : 'muted'}" letter-spacing="1">${champion ? "CAMPEÓN  ·  "+champion : "3 rondas  ·  Una sola partida por ronda"}</text>
+<text x="960" y="841" font-size="${champion || live ? 44 : 29}" class="s ${champion ? 'gold' : live ? 'green' : 'muted'}" letter-spacing="1">${caption}</text>
 </g>
 <g transform="translate(70 925)">
 <rect width="310" height="100" rx="12" fill="#ffd081"/>

@@ -225,7 +225,7 @@ module.exports=async function night(req,res){
           const config=await fetch(base+'/state/tv_pool_show',{cache:'no-store',signal:AbortSignal.timeout(1800)})
           const settings=config.ok&&fields((await config.json()).fields)
           if(settings.active===true&&settings.event==='quarters-2812'&&slot<settings.until){
-            if(viewer)return reply({quarters:slot,score:settings.score??'3000000'})
+            if(viewer)return reply({quarters:slot,current:settings.current,score:settings.score??'3000000'})
             return res.status(200).json({entry:slot,hoodEntry,now:Date.now(),night:c.night,day:c.day})
           }
         }catch{ /* Keep the ordinary event schedule if the board is unavailable. */ }
