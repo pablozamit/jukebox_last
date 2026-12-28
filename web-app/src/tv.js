@@ -101,18 +101,18 @@ export async function startTV() {
     board.style.cssText='position:fixed;inset:0;background:#081717;cursor:none'
     board.setAttribute('aria-label','Torneo de bola 8')
     const shadow=board.attachShadow({mode:'open'})
-    let begun=false
+    let begun=false,advance
     try{
       const {draw}=await import('./poolBoard.js')
-      draw(shadow,slot.score,slot.current)
+      advance=draw(shadow,slot.score,slot.current,slot.lastGame)
       root.replaceChildren(board)
       await document.fonts.load('800 48px "Barlow Condensed"')
       const delay=slot.quarters-slot.now-2500
       if(delay>1000)setTimeout(async()=>{
         if(begun)return
         const update=await quarterSlot()
-        if(!begun&&update?.quarters===slot.quarters&&(update.score!==slot.score||update.current!==slot.current)){
-          try{ draw(shadow,update.score,update.current) }catch{ /* Keep the last valid draw. */ }
+        if(!begun&&update?.quarters===slot.quarters&&(update.score!==slot.score||update.current!==slot.current||update.lastGame!==slot.lastGame)){
+          try{ advance=draw(shadow,update.score,update.current,update.lastGame) }catch{ /* Keep the last valid draw. */ }
         }
       },delay)
     }catch{
@@ -126,6 +126,7 @@ export async function startTV() {
       host.postMessage('playing')
       const ping=setInterval(()=>host.postMessage('playing'),320)
       setTimeout(()=>clearInterval(ping),11000)
+      advance?.()
     })
     host.postMessage('ready')
     return

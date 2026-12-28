@@ -21,7 +21,7 @@ async function main(){
       const next=args.length?record(score,args[0],args[1],args[2]==='--corregir'):score
       bracket(next)
       const changed=args.length && next!==state.score
-      if(changed)tx.update(ref,{score:next,revision:(state.revision||0)+1})
+      if(changed)tx.update(ref,{score:next,lastGame:args[0].toUpperCase(),revision:(state.revision||0)+1})
       return {changed,next}
     })
     console.log(result.changed?'Guardado':'Sin cambios', result.next)

@@ -2,7 +2,7 @@ import {names as seeds,bracket,games} from './poolBracket.mjs'
 import skull from './tv-skull.svg'
 
 // Dynamic text comes exclusively from the validated seed list.
-export function draw(shadow, score, current){
+export function draw(shadow, score, current, lastGame){
 const matches=bracket(score)
 const champion=matches[6].winner
 const active=matches[games.indexOf(current)]
@@ -71,7 +71,7 @@ shadow.innerHTML=`<style>svg{display:block;width:100%;height:100%}text{font-fami
 </g>
 <g id="final"></g>
 <g text-anchor="middle">
-<text x="960" y="841" font-size="${champion || live ? 44 : 29}" class="s ${champion ? 'gold' : live ? 'green' : 'muted'}" letter-spacing="1">${caption}</text>
+<text id="result-caption" x="960" y="841" font-size="${champion || live ? 44 : 29}" class="s ${champion ? 'gold' : live ? 'green' : 'muted'}" letter-spacing="1">${caption}</text>
 </g>
 <g transform="translate(70 925)">
 <rect width="310" height="100" rx="12" fill="#ffd081"/>
@@ -103,12 +103,13 @@ const faces=matches.slice(0,4).map(game=>game.players)
 function label(x,y,t,col='muted',sz=30){
  return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+sz+'" class="'+col+'" letter-spacing="3">'+t+'</text>'
 }
-function pair(x,y,w,rows,kind,winner){
+function pair(x,y,w,rows,kind,winner,index){
  const fin=kind==='final',semi=kind==='semi',q=!fin&&!semi
  let g='<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="154" rx="14" fill="url(#'+(fin?'champ':'panel')+')" stroke="'+(fin?'#fed079':q?'#84c1a8':'#56947d')+'" stroke-width="'+(fin?3:2)+'" filter="url(#shade)"/>'
  g+='<path d="M1 77H'+(w-1)+'" stroke="'+(fin?'#a58251':'#699887')+'" stroke-opacity=".6" stroke-width="2"/>'
  rows.forEach((v,i)=>{
  const yc=39+77*i
+ g+='<g id="row-'+index+'-'+i+'">'
  if(q){
  const fill=v?'#ffda91':'#86f3bc'
  g+='<circle cx="35" cy="'+yc+'" r="20" fill="#ffda91"/><text x="35" y="'+(yc+10)+'" text-anchor="middle" class="ink" font-size="29">'+(seeds.indexOf(v))+'</text>'
@@ -117,6 +118,7 @@ function pair(x,y,w,rows,kind,winner){
  }else{
  if(seeds.includes(v))g+=label(w/2,yc+16,v,winner&&v!==winner?'muted':fin&&winner?'gold':'green',48);else g+=label(w/2,yc+11,v,fin?'gold':'muted',fin?32:29).replace('spacing="3"','spacing=".3"')
  }
+ g+='</g>'
  })
  return g+'</g>'
 }
@@ -125,13 +127,53 @@ for(let side=0;side<2;side++){
  tree('<g transform="'+(side?'translate(1920 0) scale(-1 1)':'')+'"><path d="M398 429H416Q427 429 427 440V673Q427 684 416 684H398M427 557H456M760 557H776Q787 557 787 568V641Q787 652 798 652H808" fill="none" stroke="#dbbd7a" stroke-width="4"/><circle cx="427" cy="557" r="6" fill="#ffe2a3"/></g>')
  tree(label(q+165,305,'CUARTOS','gold',35))
  tree(label(mid+152,438,'SEMIFINAL','gold',32))
- tree(pair(q,352,330,faces[side*2],'Q',matches[side*2].winner))
- tree(pair(q,607,330,faces[side*2+1],'Q',matches[side*2+1].winner))
- tree(pair(mid,480,304,matches[side+4].players.map((v,i)=>v||'Ganador '+'ABCD'[side*2+i]),'semi',matches[side+4].winner))
+ tree(pair(q,352,330,faces[side*2],'Q',matches[side*2].winner,side*2))
+ tree(pair(q,607,330,faces[side*2+1],'Q',matches[side*2+1].winner,side*2+1))
+ tree(pair(mid,480,304,matches[side+4].players.map((v,i)=>v||'Ganador '+'ABCD'[side*2+i]),'semi',matches[side+4].winner,side+4))
  for(let i=0;i<2;i++){
    let x=q+288,y=429+i*255
    tree('<circle cx="'+x+'" cy="'+y+'" r="22" fill="#122826" stroke="#78a996" stroke-width="2"/>'+label(x+1,y+9,'ABCD'[side*2+i],'gold',26))
  }
 }
-put('final',label(960,544,'FINAL','gold',49)+pair(808,575,304,matches[6].players.map((v,i)=>v||'Finalista '+(i+1)),'final',champion))
+put('final',label(960,544,'FINAL','gold',49)+pair(808,575,304,matches[6].players.map((v,i)=>v||'Finalista '+(i+1)),'final',champion,6))
+
+// WebView preloads before airtime. Keep the destination empty until start.
+const game=games.indexOf(lastGame)
+const win=matches[game]?.winner
+if(!win || (champion && game!==6))return
+const row=matches[game].players.indexOf(win)
+const next=game<4?4+Math.floor(game/2):6
+const dest=shadow.getElementById(game===6?'result-caption':'row-'+next+'-'+(game%2))
+if(!dest||!dest.animate)return
+const sx=[233,233,1687,1687,608,1312,960][game]
+const sy=[391,646,391,646,519,519,614][game]+row*77
+const tx=game<4?(game<2?608:1312):960
+const ty=game<4?519+(game%2)*77:game<6?614+(game%2)*77:824
+const svg=shadow.querySelector('svg')
+svg.insertAdjacentHTML('beforeend',`
+  <g id="advance" opacity="0">
+    <rect x="-100" y="-33" width="200" height="66" rx="12" fill="url(#gold)" stroke="#fff1bc" stroke-width="2"/>
+    <text class="ink" y="16" text-anchor="middle" font-size="48" letter-spacing="2">${win}</text>
+  </g>
+  <rect id="land" x="${tx-(game===6?275:149)}" y="${ty-36}" width="${game===6?550:298}" height="72"
+    opacity="0" rx="11" fill="#ffd484" fill-opacity=".08" stroke="#ffd484" stroke-width="3"/>`)
+const chip=shadow.getElementById('advance')
+const land=shadow.getElementById('land')
+dest.style.opacity='0'
+return ()=>{
+  // The committed score is always the resting frame, even if playback is interrupted.
+  dest.style.opacity='1'
+  const transform=(x,y,k=1)=>'translate('+x+'px,'+y+'px) scale('+k+')'
+  const atSource=transform(sx,sy), atTarget=transform(tx,ty)
+  dest.animate([{opacity:0},{opacity:0,offset:.81},{opacity:1}],{duration:3200})
+  chip.animate([
+    {opacity:0,transform:transform(sx,sy,.88),offset:0},
+    {opacity:1,transform:atSource,offset:.10},
+    {opacity:1,transform:atSource,offset:.35,easing:'cubic-bezier(.45,0,.2,1)'},
+    {opacity:1,transform:atTarget,offset:.73},
+    {opacity:1,transform:atTarget,offset:.83},
+    {opacity:0,transform:atTarget,offset:1}
+  ],{delay:320,duration:2800})
+  land.animate([{opacity:0},{opacity:1,offset:.17},{opacity:.85,offset:.54},{opacity:0}],{delay:2370,duration:2200})
+}
 }
