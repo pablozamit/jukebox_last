@@ -83,8 +83,44 @@ export async function startTV() {
   // Only a dedicated local WebView2 display waits for the TV controller.
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
-  const feed = tvFeed()
   const params=new URLSearchParams(location.search)
+  // This bridge loads manual map cues separately from automatic rotation.
+  // A short-lived server marker selects the tournament only for its own slot.
+  async function quarterSlot(){
+    if(!host||params.get('bridge')!=='3'||params.get('cue')!=='map'||
+       Date.now()<Date.parse('2026-12-28T20:43:00+01:00')||Date.now()>=Date.parse('2026-12-29T01:30:00+01:00'))return false
+    try{
+      const response=await fetch('https://firestore.googleapis.com/v1/projects/jukebox-catrinero/databases/(default)/documents/state/tv_pool_show',
+        {cache:'no-store',signal:AbortSignal.timeout(3500)})
+      if(!response.ok)return false
+      const {fields}=await response.json()
+      const now=Date.parse(response.headers.get('Date'))||Date.now()
+      const start=Number(fields?.at?.integerValue)
+      return fields?.event?.stringValue==='quarters-2812'&&now>=start-4000&&now<start+45000
+    }catch{return false}
+  }
+  if(await quarterSlot()){
+    const poster=document.createElement('img')
+    poster.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#081717;cursor:none'
+    poster.alt='Torneo de bola 8 · Cuartos de final'
+    let begun=false
+    host.addEventListener('message',e=>{
+      if(e.data!=='start'||begun||!poster.naturalWidth)return
+      begun=true
+      host.postMessage('program:pool-quarters:10')
+      host.postMessage('playing')
+      const ping=setInterval(()=>host.postMessage('playing'),320)
+      setTimeout(()=>clearInterval(ping),11000)
+    })
+    poster.onload=()=>host.postMessage('ready')
+    poster.onerror=()=>host.postMessage('unavailable')
+    root.replaceChildren(poster)
+    poster.src='/pool-quarters-2812.jpg'
+    return
+  }
+
+  const feed = tvFeed()
+
   const controller=host&&params.get('bridge')==='3'
   const options=controller?{cue:params.get('cue'),duration:Number(params.get('seconds')),quiz:Number(params.get('quiz')),
     report:(kind,duration)=>host.postMessage('program:'+kind+':'+duration)}:null
