@@ -84,46 +84,50 @@ export async function startTV() {
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
   const params=new URLSearchParams(location.search)
-  // This bridge loads manual map cues separately from automatic rotation.
-  // A short-lived server marker selects the tournament only for its own slot.
+  // TV preloads a slot up to 24 seconds early. Refresh just before air.
   async function quarterSlot(){
-    if(!host||params.get('bridge')!=='3'||!['flame','map'].includes(params.get('cue'))||
-       Date.now()<Date.parse('2026-12-28T20:43:00+01:00')||Date.now()>=Date.parse('2026-12-29T01:30:00+01:00'))return false
-    if(params.get('cue')==='flame'){
-      try{
-        const r=await fetch('/api/night',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({action:'clock',tvFrame:'pool-quarters'}),signal:AbortSignal.timeout(3200)})
-        return !!(r.ok&&(await r.json()).quarters)
-      }catch{return false}
-    }
-
+    if(!host||params.get('bridge')!=='3'||params.get('cue')!=='flame'||
+       Date.now()<Date.parse('2026-12-28T20:43:00+01:00')||Date.now()>=Date.parse('2026-12-29T01:30:00+01:00'))return null
     try{
-      const response=await fetch('https://firestore.googleapis.com/v1/projects/jukebox-catrinero/databases/(default)/documents/state/tv_pool_show',
-        {cache:'no-store',signal:AbortSignal.timeout(3500)})
-      if(!response.ok)return false
-      const {fields}=await response.json()
-      const now=Date.parse(response.headers.get('Date'))||Date.now()
-      const start=Number(fields?.at?.integerValue)
-      return fields?.event?.stringValue==='quarters-2812'&&now>=start-4000&&now<start+45000
-    }catch{return false}
+      const r=await fetch('/api/night',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'clock',tvFrame:'pool-quarters'}),signal:AbortSignal.timeout(3200)})
+      const data=r.ok&&await r.json()
+      return data?.quarters?data:null
+    }catch{return null}
   }
-  if(await quarterSlot()){
-    const poster=document.createElement('img')
-    poster.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#081717;cursor:none'
-    poster.alt='Torneo de bola 8 · Cuartos de final'
+  const slot=await quarterSlot()
+  if(slot){
+    const board=document.createElement('div')
+    board.style.cssText='position:fixed;inset:0;background:#081717;cursor:none'
+    board.setAttribute('aria-label','Torneo de bola 8')
+    const shadow=board.attachShadow({mode:'open'})
     let begun=false
+    try{
+      const {draw}=await import('./poolBoard.js')
+      draw(shadow,slot.score)
+      root.replaceChildren(board)
+      await document.fonts.load('800 48px "Barlow Condensed"')
+      const delay=slot.quarters-slot.now-2500
+      if(delay>1000)setTimeout(async()=>{
+        if(begun)return
+        const update=await quarterSlot()
+        if(!begun&&update?.quarters===slot.quarters&&update.score!==slot.score){
+          try{ draw(shadow,update.score) }catch{ /* Keep the last valid draw. */ }
+        }
+      },delay)
+    }catch{
+      host.postMessage('unavailable')
+      return
+    }
     host.addEventListener('message',e=>{
-      if(e.data!=='start'||begun||!poster.naturalWidth)return
+      if(e.data!=='start'||begun)return
       begun=true
       host.postMessage('program:pool-quarters:10')
       host.postMessage('playing')
       const ping=setInterval(()=>host.postMessage('playing'),320)
       setTimeout(()=>clearInterval(ping),11000)
     })
-    poster.onload=()=>host.postMessage('ready')
-    poster.onerror=()=>host.postMessage('unavailable')
-    root.replaceChildren(poster)
-    poster.src='/pool-quarters-2812.jpg?v=j1'
+    host.postMessage('ready')
     return
   }
 
