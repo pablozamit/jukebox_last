@@ -83,31 +83,8 @@ export async function startTV() {
   // Only a dedicated local WebView2 display waits for the TV controller.
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
-  const params=new URLSearchParams(location.search)
-  // Single supervised draw. The viewer watchdog and the bridge enforce the off switch.
-  if(host&&params.get('bridge')==='3'&&params.get('cue')==='map'&&
-    Date.now()>=Date.parse('2026-12-28T20:40:00+01:00')&&Date.now()<Date.parse('2026-12-28T20:52:00+01:00')){
-    const poster=document.createElement('img')
-    poster.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#081717;cursor:none'
-    poster.alt='Torneo de bola 8 · Cuartos de final'
-    let begun=false
-    host.addEventListener('message',e=>{
-      if(e.data!=='start'||begun||!poster.naturalWidth)return
-      begun=true
-      host.postMessage('program:pool-quarters:60')
-      host.postMessage('playing')
-      const ping=setInterval(()=>host.postMessage('playing'),320)
-      setTimeout(()=>clearInterval(ping),61000)
-    })
-    poster.onload=()=>host.postMessage('ready')
-    poster.onerror=()=>host.postMessage('unavailable')
-    root.replaceChildren(poster)
-    poster.src='/pool-quarters-2812.jpg'
-    return
-  }
-
   const feed = tvFeed()
-
+  const params=new URLSearchParams(location.search)
   const controller=host&&params.get('bridge')==='3'
   const options=controller?{cue:params.get('cue'),duration:Number(params.get('seconds')),quiz:Number(params.get('quiz')),
     report:(kind,duration)=>host.postMessage('program:'+kind+':'+duration)}:null
