@@ -83,6 +83,7 @@ export async function startTV() {
   // Only a dedicated local WebView2 display waits for the TV controller.
   const mode = new URLSearchParams(location.search).get('display')
   const host = ['es','en'].includes(mode) && window.chrome?.webview
+  const params=new URLSearchParams(location.search)
   // Single supervised draw. The viewer watchdog and the bridge enforce the off switch.
   if(host&&params.get('bridge')==='3'&&params.get('cue')==='map'&&
     Date.now()>=Date.parse('2026-12-28T20:10:00+01:00')&&Date.now()<Date.parse('2026-12-28T20:26:00+01:00')){
@@ -106,7 +107,7 @@ export async function startTV() {
   }
 
   const feed = tvFeed()
-  const params=new URLSearchParams(location.search)
+
   const controller=host&&params.get('bridge')==='3'
   const options=controller?{cue:params.get('cue'),duration:Number(params.get('seconds')),quiz:Number(params.get('quiz')),
     report:(kind,duration)=>host.postMessage('program:'+kind+':'+duration)}:null
